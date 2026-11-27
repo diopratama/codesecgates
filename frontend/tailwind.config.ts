@@ -9,7 +9,18 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
+        pixel: ["var(--font-pixel)", "ui-monospace", "monospace"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
+      },
+      boxShadow: {
+        "pixel-sm": "2px 2px 0 0 #020617",
+        pixel: "4px 4px 0 0 #020617",
+        "pixel-lg": "6px 6px 0 0 #020617",
+        "pixel-emerald": "4px 4px 0 0 #064e3b",
+        "pixel-amber": "4px 4px 0 0 #78350f",
+        "pixel-rose": "4px 4px 0 0 #881337",
+        "pixel-sky": "4px 4px 0 0 #0c4a6e",
+        "pixel-purple": "4px 4px 0 0 #581c87",
       },
     },
   },

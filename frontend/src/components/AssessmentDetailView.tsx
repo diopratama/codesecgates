@@ -104,12 +104,12 @@ export default function AssessmentDetailView({
 
   if (!selectedAssessment) {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-12 text-center max-w-xl mx-auto space-y-4">
-        <div className="w-12 h-12 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-center mx-auto">
+      <div className="pixel-card p-12 text-center max-w-xl mx-auto space-y-4">
+        <div className="w-12 h-12 rounded-none bg-slate-900 border-2 border-emerald-500/70 flex items-center justify-center mx-auto shadow-pixel-sm">
           <Terminal className="h-6 w-6 text-emerald-400" aria-hidden="true" />
         </div>
-        <h3 className="text-lg font-bold text-white">No Assessment Selected</h3>
-        <p className="text-xs text-slate-400 leading-relaxed">
+        <h3 className="font-pixel text-base uppercase text-white">No Assessment Selected</h3>
+        <p className="text-xs font-mono text-slate-400 leading-relaxed">
           Pick a past assessment below or run a new code scan.
         </p>
         {assessmentsList.length > 0 ? (
@@ -122,7 +122,7 @@ export default function AssessmentDetailView({
               onChange={(e) => {
                 if (e.target.value) onSelectAssessment(e.target.value);
               }}
-              className="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono font-bold text-emerald-300 focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="pixel-input px-3 py-2 text-xs font-bold text-emerald-300 focus-visible:ring-2 focus-visible:ring-emerald-400"
               defaultValue=""
             >
               <option value="" disabled>
@@ -140,7 +140,7 @@ export default function AssessmentDetailView({
             <button
               type="button"
               onClick={onStartNewScan}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 transition focus-visible:ring-2 focus-visible:ring-emerald-300"
+              className="pixel-btn inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 border-emerald-300 px-4 py-2 text-xs text-slate-950 shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-emerald-300"
             >
               Start New Scan
             </button>
@@ -186,8 +186,8 @@ export default function AssessmentDetailView({
   return (
     <div className="space-y-6">
       {/* Assessment Header & 4-Tab Bar */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="pixel-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b-2 border-slate-800">
           <div className="flex flex-wrap items-center gap-3">
             <label htmlFor="active-assessment-select" className="sr-only">
               Switch assessment
@@ -196,7 +196,7 @@ export default function AssessmentDetailView({
               id="active-assessment-select"
               value={selectedAssessment.assessment_code}
               onChange={(e) => onSelectAssessment(e.target.value)}
-              className="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono font-bold text-emerald-300 focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="pixel-input px-3 py-2 text-xs font-bold text-emerald-300 focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               {assessmentsList.map((a) => (
                 <option key={a.assessment_code} value={a.assessment_code}>
@@ -207,10 +207,10 @@ export default function AssessmentDetailView({
 
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg font-bold text-white">
+                <h1 className="font-pixel text-base uppercase text-white">
                   {selectedAssessment.application?.name}
                 </h1>
-                <span className="rounded bg-slate-800 px-2 py-0.5 text-xs font-mono text-slate-200">
+                <span className="rounded-none border border-slate-700 bg-slate-900 px-2 py-0.5 text-xs font-mono text-slate-200">
                   v{selectedAssessment.version}
                 </span>
                 {renderStatusBadge(selectedAssessment.technical_status)}
@@ -223,7 +223,7 @@ export default function AssessmentDetailView({
                 <button
                   type="button"
                   onClick={handleCopySha}
-                  className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-xs text-slate-300 hover:text-white transition focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="inline-flex items-center gap-1 rounded-none border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-xs text-slate-300 hover:text-white transition focus-visible:ring-2 focus-visible:ring-emerald-400"
                   aria-label="Copy full SHA-256 hash"
                 >
                   {copiedHash ? (
@@ -251,7 +251,7 @@ export default function AssessmentDetailView({
                   `${selectedAssessment.assessment_code}-scan-summary.html`
                 )
               }
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-200 transition focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="pixel-btn inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border-slate-600 px-3 py-2 text-[11px] text-slate-200 shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <ExternalLink className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
               HTML Report
@@ -264,7 +264,7 @@ export default function AssessmentDetailView({
                   `${selectedAssessment.assessment_code}-Evidence-Vault.zip`
                 )
               }
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-200 transition focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="pixel-btn inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border-slate-600 px-3 py-2 text-[11px] text-slate-200 shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <Download className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
               Vault (.zip)
@@ -272,7 +272,7 @@ export default function AssessmentDetailView({
             <button
               type="button"
               onClick={onReevaluate}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 transition focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="pixel-btn inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 border-slate-600 px-3 py-2 text-[11px] text-slate-200 shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-emerald-400"
               title="Recompute risk status from stored findings"
             >
               <RefreshCw className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
@@ -284,7 +284,7 @@ export default function AssessmentDetailView({
                 type="button"
                 onClick={() => onDeleteAssessment(selectedAssessment.assessment_code)}
                 disabled={deletingCode === selectedAssessment.assessment_code}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-700/60 px-3 py-2 text-xs font-semibold text-rose-200 transition disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-rose-400"
+                className="pixel-btn inline-flex items-center gap-1.5 bg-rose-950/70 hover:bg-rose-900 border-rose-600/80 px-3 py-2 text-[11px] text-rose-200 shadow-pixel-sm disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-rose-400"
                 title="Delete this assessment and its Evidence Vault folder"
               >
                 <Trash2 className="h-3.5 w-3.5 text-rose-400" aria-hidden="true" />
@@ -323,10 +323,10 @@ export default function AssessmentDetailView({
                 aria-selected={active}
                 key={st.id}
                 onClick={() => setStudioSubTab(st.id as StudioSubTab)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition whitespace-nowrap focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                className={`pixel-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] uppercase whitespace-nowrap focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                   active
-                    ? "bg-emerald-500 text-slate-950 shadow"
-                    : "bg-slate-950/70 text-slate-300 hover:bg-slate-800 border border-slate-800"
+                    ? "bg-emerald-500 border-emerald-300 text-slate-950 shadow-pixel-sm"
+                    : "bg-slate-950/80 border-slate-700 text-slate-300 hover:bg-slate-800"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -342,8 +342,8 @@ export default function AssessmentDetailView({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-5">
             {!selectedAssessment.zip_valid && (
-              <div role="alert" className="rounded-xl bg-rose-950/80 border border-rose-500/50 p-4">
-                <h3 className="text-sm font-bold text-rose-200 flex items-center gap-2">
+              <div role="alert" className="rounded-none bg-rose-950/80 border-2 border-rose-500/80 p-4 shadow-pixel-rose">
+                <h3 className="font-pixel text-xs uppercase text-rose-200 flex items-center gap-2">
                   <XCircle className="h-4 w-4 text-rose-400" aria-hidden="true" />
                   Archive Blocked by ZIP Security Gate
                 </h3>
@@ -356,17 +356,17 @@ export default function AssessmentDetailView({
             )}
 
             {/* Decision Summary & Next Steps */}
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+            <div className="pixel-card p-5 space-y-4">
               <div className="flex items-center gap-2">
                 <HelpCircle className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-                <h3 className="text-sm font-bold text-white">
+                <h3 className="font-pixel text-xs uppercase tracking-wider text-white">
                   Decision Summary &amp; Next Steps
                 </h3>
               </div>
 
               {selectedAssessment.technical_status === "REJECT" && (
-                <div className="rounded-xl border border-rose-500/40 bg-rose-950/35 p-4 space-y-1.5 text-xs">
-                  <div className="font-bold text-rose-200">
+                <div className="rounded-none border-2 border-rose-500/70 bg-rose-950/40 p-4 space-y-1.5 text-xs font-mono">
+                  <div className="font-pixel text-xs text-rose-200">
                     Blocked: Critical security risks found
                   </div>
                   <p className="text-slate-300 leading-relaxed">
@@ -375,8 +375,8 @@ export default function AssessmentDetailView({
                 </div>
               )}
               {selectedAssessment.technical_status === "REVIEW" && (
-                <div className="rounded-xl border border-amber-500/40 bg-amber-950/35 p-4 space-y-1.5 text-xs">
-                  <div className="font-bold text-amber-200">
+                <div className="rounded-none border-2 border-amber-500/70 bg-amber-950/40 p-4 space-y-1.5 text-xs font-mono">
+                  <div className="font-pixel text-xs text-amber-200">
                     Review Required before Release
                   </div>
                   <p className="text-slate-300 leading-relaxed">
@@ -385,8 +385,8 @@ export default function AssessmentDetailView({
                 </div>
               )}
               {selectedAssessment.technical_status === "PASS-WITH-MANUAL-CHECKS" && (
-                <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/35 p-4 space-y-1.5 text-xs">
-                  <div className="font-bold text-emerald-200">
+                <div className="rounded-none border-2 border-emerald-500/70 bg-emerald-950/40 p-4 space-y-1.5 text-xs font-mono">
+                  <div className="font-pixel text-xs text-emerald-200">
                     Passed Automated Security Checks
                   </div>
                   <p className="text-slate-300 leading-relaxed">
@@ -395,8 +395,8 @@ export default function AssessmentDetailView({
                 </div>
               )}
               {selectedAssessment.technical_status === "SCAN-ERROR" && (
-                <div className="rounded-xl border border-slate-700 bg-slate-950 p-4 space-y-1.5 text-xs">
-                  <div className="font-bold text-slate-200">Scan Interrupted</div>
+                <div className="rounded-none border-2 border-slate-700 bg-slate-950 p-4 space-y-1.5 text-xs font-mono">
+                  <div className="font-pixel text-xs text-slate-200">Scan Interrupted</div>
                   <p className="text-slate-300 leading-relaxed">
                     The scan did not complete cleanly. Check the archive, repository URL, or scanner status and run the scan again.
                   </p>
@@ -404,7 +404,7 @@ export default function AssessmentDetailView({
               )}
 
               {selectedAssessment.status_reasons.length > 0 && (
-                <ul className="space-y-1 text-xs text-slate-300 list-disc list-inside">
+                <ul className="space-y-1 text-xs font-mono text-slate-300 list-disc list-inside">
                   {selectedAssessment.status_reasons.map((r, idx) => (
                     <li key={idx}>{r}</li>
                   ))}
@@ -414,9 +414,9 @@ export default function AssessmentDetailView({
 
             {/* Scanner Breakdown */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+              <div className="pixel-card p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-sky-300">
+                  <span className="font-pixel text-[11px] uppercase tracking-wider text-sky-300">
                     {selectedAssessment.scanner_versions?.mode === "external"
                       ? `Trivy (v${selectedAssessment.scanner_versions.trivy || selectedAssessment.scanner_versions.trivy_version || "0.76.2"})`
                       : "Dependency SCA"}
@@ -439,9 +439,9 @@ export default function AssessmentDetailView({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+              <div className="pixel-card p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-rose-300">
+                  <span className="font-pixel text-[11px] uppercase tracking-wider text-rose-300">
                     {selectedAssessment.scanner_versions?.mode === "external"
                       ? `Gitleaks (v${selectedAssessment.scanner_versions.gitleaks || selectedAssessment.scanner_versions.gitleaks_version || "8.30.1"})`
                       : "Secrets"}
@@ -460,14 +460,14 @@ export default function AssessmentDetailView({
                     {selectedAssessment.gitleaks_summary.secrets_detected || 0}
                   </strong>
                 </div>
-                <p className="text-xs text-slate-400 mt-1.5">
+                <p className="text-xs font-mono text-slate-400 mt-1.5">
                   Secret values are masked before storage.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+              <div className="pixel-card p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                  <span className="font-pixel text-[11px] uppercase tracking-wider text-amber-300">
                     {selectedAssessment.scanner_versions?.mode === "external"
                       ? `Semgrep (v${selectedAssessment.scanner_versions.semgrep || selectedAssessment.scanner_versions.semgrep_version || "1.95.0"})`
                       : "SAST"}
@@ -492,14 +492,14 @@ export default function AssessmentDetailView({
             </div>
 
             {/* Application Metadata */}
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-              <h3 className="text-sm font-bold text-white mb-3">
+            <div className="pixel-card p-5">
+              <h3 className="font-pixel text-xs uppercase tracking-wider text-white mb-3">
                 Application Details
               </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs font-mono">
                 <div>
                   <span className="text-slate-400 block">App ID</span>
-                  <span className="font-mono font-semibold text-white">
+                  <span className="font-semibold text-white">
                     {selectedAssessment.application?.sgates_app_id}
                   </span>
                 </div>
@@ -538,14 +538,14 @@ export default function AssessmentDetailView({
           </div>
 
           {/* Right Column: Reviewer Sign-Off */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 flex flex-col justify-between space-y-4">
+          <div className="pixel-card p-5 flex flex-col justify-between space-y-4">
             <div className="space-y-4">
-              <div className="border-b border-slate-800 pb-3">
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <div className="border-b-2 border-slate-800 pb-3">
+                <h3 className="font-pixel text-xs uppercase tracking-wider text-white flex items-center gap-2">
                   <UserCheck className="h-4 w-4 text-emerald-400" aria-hidden="true" />
                   Reviewer Sign-Off
                 </h3>
-                <p className="text-xs text-slate-300 mt-1">
+                <p className="text-xs font-mono text-slate-300 mt-1">
                   Current Status:{" "}
                   <strong className="text-emerald-300">
                     {formatDecisionLabel(selectedAssessment.final_decision)}
@@ -553,7 +553,7 @@ export default function AssessmentDetailView({
                 </p>
               </div>
 
-              <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 text-xs space-y-1.5">
+              <div className="rounded-none bg-slate-950/90 border-2 border-slate-800 p-3.5 text-xs font-mono space-y-1.5">
                 <div className="flex justify-between">
                   <span className="text-slate-400">Antivirus Evidence</span>
                   <span className="font-semibold text-white">
@@ -580,7 +580,7 @@ export default function AssessmentDetailView({
                   <div>
                     <label
                       htmlFor="reviewer-decision-notes"
-                      className="block text-xs font-semibold text-slate-200 mb-1"
+                      className="block font-pixel text-[10px] uppercase text-slate-200 mb-1.5"
                     >
                       Decision Notes
                     </label>
@@ -590,7 +590,7 @@ export default function AssessmentDetailView({
                       value={decisionNotes}
                       onChange={(e) => setDecisionNotes(e.target.value)}
                       placeholder="Add review notes, conditions, or fix instructions..."
-                      className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white placeholder:text-slate-400 focus:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-400/70"
+                      className="pixel-input w-full px-3 py-2 text-xs placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-emerald-400/70"
                     />
                   </div>
 
@@ -598,42 +598,42 @@ export default function AssessmentDetailView({
                     <button
                       type="button"
                       onClick={() => onRecordDecision("PILOT_APPROVED")}
-                      className="w-full rounded-lg bg-emerald-500 hover:bg-emerald-400 py-2.5 text-xs font-bold text-slate-950 transition shadow focus-visible:ring-2 focus-visible:ring-emerald-300"
+                      className="pixel-btn w-full bg-emerald-500 hover:bg-emerald-400 border-emerald-300 py-2.5 text-xs text-slate-950 shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-emerald-300"
                     >
                       Approve Pilot
                     </button>
                     <button
                       type="button"
                       onClick={() => onRecordDecision("REMEDIATION_REQUESTED")}
-                      className="w-full rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 py-2 text-xs font-semibold text-amber-200 transition focus-visible:ring-2 focus-visible:ring-amber-400"
+                      className="pixel-btn w-full bg-amber-950/60 hover:bg-amber-900/70 border-amber-500/70 py-2 text-[11px] text-amber-200 shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-amber-400"
                     >
                       Request Remediation
                     </button>
                     <button
                       type="button"
                       onClick={() => onRecordDecision("RISK_ACCEPTED")}
-                      className="w-full rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 py-2 text-xs font-semibold text-sky-200 transition focus-visible:ring-2 focus-visible:ring-sky-400"
+                      className="pixel-btn w-full bg-sky-950/60 hover:bg-sky-900/70 border-sky-500/70 py-2 text-[11px] text-sky-200 shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-sky-400"
                     >
                       Accept Risk (Security Reviewer)
                     </button>
                     <button
                       type="button"
                       onClick={() => onRecordDecision("REJECTED")}
-                      className="w-full rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 py-2 text-xs font-semibold text-rose-200 transition focus-visible:ring-2 focus-visible:ring-rose-400"
+                      className="pixel-btn w-full bg-rose-950/60 hover:bg-rose-900/70 border-rose-500/70 py-2 text-[11px] text-rose-200 shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-rose-400"
                     >
                       Reject Application
                     </button>
                   </div>
                 </>
               ) : (
-                <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 text-xs text-slate-300 leading-relaxed">
+                <div className="rounded-none bg-slate-950/80 border-2 border-slate-800 p-4 text-xs font-mono text-slate-300 leading-relaxed">
                   Awaiting Security or IT Reviewer sign-off. You can view findings, inspect packages, and download Evidence Vault reports.
                 </div>
               )}
             </div>
 
             {selectedAssessment.decision_by && (
-              <div className="border-t border-slate-800 pt-3 text-xs text-slate-400">
+              <div className="border-t-2 border-slate-800 pt-3 text-xs font-mono text-slate-400">
                 Last decision by{" "}
                 <strong className="text-slate-200">{selectedAssessment.decision_by}</strong>{" "}
                 ({selectedAssessment.decision_role})
@@ -645,11 +645,11 @@ export default function AssessmentDetailView({
 
       {/* TAB 2: FINDINGS */}
       {studioSubTab === "findings" && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+        <div className="pixel-card p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-slate-800">
             <div>
-              <h3 className="text-base font-bold text-white">Findings</h3>
-              <p className="text-xs text-slate-400">
+              <h3 className="font-pixel text-sm uppercase tracking-wider text-white">Findings</h3>
+              <p className="text-xs font-mono text-slate-400 mt-0.5">
                 Filter findings by scanner, severity, or status. Secret values are masked as <code>********************</code>.
               </p>
             </div>
@@ -664,14 +664,14 @@ export default function AssessmentDetailView({
                   placeholder="Search file, package, CVE..."
                   value={findingSearch}
                   onChange={(e) => setFindingSearch(e.target.value)}
-                  className="rounded-lg bg-slate-950 border border-slate-800 pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="pixel-input pl-8 pr-3 py-1.5 text-xs placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-emerald-400"
                 />
               </div>
               <select
                 aria-label="Filter by scanner"
                 value={scannerFilter}
                 onChange={(e) => setScannerFilter(e.target.value)}
-                className="rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-1.5 text-xs text-slate-200 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                className="pixel-input px-2.5 py-1.5 text-xs text-slate-200 focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <option value="ALL">All Scanners</option>
                 <option value="Trivy">Trivy (SCA &amp; Config)</option>
@@ -686,7 +686,7 @@ export default function AssessmentDetailView({
                 aria-label="Filter by severity"
                 value={severityFilter}
                 onChange={(e) => setSeverityFilter(e.target.value)}
-                className="rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-1.5 text-xs text-slate-200 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                className="pixel-input px-2.5 py-1.5 text-xs text-slate-200 focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <option value="ALL">All Severities</option>
                 <option value="CRITICAL">CRITICAL</option>
@@ -698,7 +698,7 @@ export default function AssessmentDetailView({
                 aria-label="Filter by finding status"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-1.5 text-xs text-slate-200 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                className="pixel-input px-2.5 py-1.5 text-xs text-slate-200 focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="Open">Open</option>
@@ -711,7 +711,7 @@ export default function AssessmentDetailView({
 
           {filteredFindings.length === 0 ? (
             <div className="py-10 text-center space-y-3">
-              <p className="text-xs text-slate-300">
+              <p className="text-xs font-mono text-slate-300">
                 {selectedAssessment.findings.length === 0
                   ? "Zero security findings reported in this scan."
                   : "No findings match the current filters."}
@@ -720,7 +720,7 @@ export default function AssessmentDetailView({
                 <button
                   type="button"
                   onClick={resetFindingFilters}
-                  className="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3.5 py-2 text-xs font-semibold text-white transition focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="pixel-btn bg-slate-800 hover:bg-slate-700 border-slate-600 px-3.5 py-2 text-xs text-white shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-emerald-400"
                 >
                   Reset filters
                 </button>
@@ -728,9 +728,9 @@ export default function AssessmentDetailView({
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-xs font-mono">
                 <thead>
-                  <tr className="border-b border-slate-800 text-slate-300 bg-slate-950/60">
+                  <tr className="border-b-2 border-slate-800 text-slate-300 bg-slate-950/80 font-pixel text-[10px] uppercase tracking-wider">
                     <th className="py-2.5 px-3">ID / Scanner</th>
                     <th className="py-2.5 px-3">Severity</th>
                     <th className="py-2.5 px-3">Location</th>
@@ -743,8 +743,8 @@ export default function AssessmentDetailView({
                 </thead>
                 <tbody className="divide-y divide-slate-800/70">
                   {filteredFindings.map((f) => (
-                    <tr key={f.id} className="hover:bg-slate-950/40 align-top">
-                      <td className="py-3 px-3 font-mono whitespace-nowrap">
+                    <tr key={f.id} className="hover:bg-slate-950/50 align-top">
+                      <td className="py-3 px-3 whitespace-nowrap">
                         <div className="font-bold text-slate-200">{f.finding_code}</div>
                         <span className="text-xs text-emerald-300">
                           {f.scanner} ({f.finding_type})
@@ -753,7 +753,7 @@ export default function AssessmentDetailView({
                       <td className="py-3 px-3 whitespace-nowrap">
                         {renderSeverityBadge(f.severity)}
                       </td>
-                      <td className="py-3 px-3 font-mono text-xs">
+                      <td className="py-3 px-3 text-xs">
                         <div className="text-sky-300">
                           {f.file_path}:{f.line_number}
                         </div>
@@ -763,7 +763,7 @@ export default function AssessmentDetailView({
                           </div>
                         )}
                         {f.finding_type === "secret" && (
-                          <div className="mt-1 inline-flex rounded bg-rose-950/90 border border-rose-500/40 px-1.5 py-0.5 text-xs text-rose-200">
+                          <div className="mt-1 inline-flex rounded-none bg-rose-950/90 border border-rose-500/60 px-1.5 py-0.5 text-xs text-rose-200">
                             {f.redacted_value}
                           </div>
                         )}
@@ -781,7 +781,7 @@ export default function AssessmentDetailView({
                           value={f.status}
                           onChange={(e) => onUpdateFindingStatus(f.id, e.target.value)}
                           disabled={!canReview}
-                          className="rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs font-semibold text-white disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                          className="pixel-input px-2 py-1.5 text-xs font-semibold text-white disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400"
                         >
                           <option value="Open">Open</option>
                           <option value="Accepted">Accepted</option>
@@ -792,7 +792,7 @@ export default function AssessmentDetailView({
                       {hasAnyItsmTicket && (
                         <td className="py-3 px-3 text-right whitespace-nowrap">
                           {f.itsm_ticket_id ? (
-                            <span className="inline-flex items-center gap-1 rounded bg-sky-500/20 border border-sky-500/40 px-2.5 py-1 text-xs font-mono text-sky-200">
+                            <span className="inline-flex items-center gap-1 rounded-none bg-sky-950/70 border border-sky-500/60 px-2.5 py-1 text-xs text-sky-200">
                               <Ticket className="h-3 w-3" aria-hidden="true" />
                               {f.itsm_ticket_id}
                             </span>
@@ -812,23 +812,25 @@ export default function AssessmentDetailView({
 
       {/* TAB 3: DEPENDENCIES */}
       {studioSubTab === "dependencies" && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
-          <div>
-            <h3 className="text-base font-bold text-white">Dependencies &amp; Supply Chain</h3>
-            <p className="text-xs text-slate-400">
+        <div className="pixel-card p-5 space-y-4">
+          <div className="border-b-2 border-slate-800 pb-3">
+            <h3 className="font-pixel text-sm uppercase tracking-wider text-white">
+              Dependencies &amp; Supply Chain
+            </h3>
+            <p className="text-xs font-mono text-slate-400 mt-0.5">
               Shows known CVEs, registry maintenance status, and malicious or typosquatted package alerts.
             </p>
           </div>
 
           {selectedAssessment.dependencies.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-400">
+            <div className="py-8 text-center text-xs font-mono text-slate-400">
               No dependency manifests detected in this scan.
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-xs font-mono">
                 <thead>
-                  <tr className="border-b border-slate-800 text-slate-300 bg-slate-950/60">
+                  <tr className="border-b-2 border-slate-800 text-slate-300 bg-slate-950/80 font-pixel text-[10px] uppercase tracking-wider">
                     <th className="py-2.5 px-3">Package</th>
                     <th className="py-2.5 px-3">Ecosystem</th>
                     <th className="py-2.5 px-3">CVE</th>
@@ -839,8 +841,8 @@ export default function AssessmentDetailView({
                 </thead>
                 <tbody className="divide-y divide-slate-800/70">
                   {selectedAssessment.dependencies.map((d) => (
-                    <tr key={d.id} className="hover:bg-slate-950/40">
-                      <td className="py-3 px-3 font-mono">
+                    <tr key={d.id} className="hover:bg-slate-950/50">
+                      <td className="py-3 px-3">
                         <div className="font-bold text-white">
                           {d.package_name}@{d.version}
                         </div>
@@ -850,13 +852,13 @@ export default function AssessmentDetailView({
                           </div>
                         )}
                       </td>
-                      <td className="py-3 px-3 uppercase font-mono text-xs text-slate-300">
+                      <td className="py-3 px-3 uppercase text-xs text-slate-300">
                         {d.ecosystem}
                       </td>
                       <td className="py-3 px-3">
                         <div className="flex items-center gap-2">
                           {renderSeverityBadge(d.severity)}
-                          <span className="font-mono text-xs text-slate-200">
+                          <span className="text-xs text-slate-200">
                             {d.vulnerability_id}
                           </span>
                         </div>
@@ -868,13 +870,13 @@ export default function AssessmentDetailView({
                       </td>
                       <td className="py-3 px-3">
                         <span
-                          className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold border ${
+                          className={`inline-flex rounded-none px-2 py-0.5 font-pixel text-[10px] uppercase border-2 ${
                             d.malicious_risk.includes("Malicious") ||
                             d.malicious_risk.includes("Typosquatting")
-                              ? "bg-rose-500/20 text-rose-200 border-rose-500/40"
+                              ? "bg-rose-950/80 text-rose-200 border-rose-500/70"
                               : d.malicious_risk.includes("Vulnerable")
-                              ? "bg-amber-500/15 text-amber-200 border-amber-500/30"
-                              : "bg-emerald-500/15 text-emerald-200 border-emerald-500/30"
+                              ? "bg-amber-950/70 text-amber-200 border-amber-500/60"
+                              : "bg-emerald-950/70 text-emerald-200 border-emerald-500/60"
                           }`}
                         >
                           {d.malicious_risk}
@@ -892,7 +894,7 @@ export default function AssessmentDetailView({
                           value={d.reviewer_status}
                           onChange={(e) => onUpdateDependencyStatus(d.id, e.target.value)}
                           disabled={!canReview}
-                          className="rounded bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                          className="pixel-input px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400"
                         >
                           <option value="SUPPORTED">SUPPORTED</option>
                           <option value="MAINTENANCE REVIEW">MAINTENANCE REVIEW</option>
@@ -914,12 +916,12 @@ export default function AssessmentDetailView({
         <div className="space-y-6">
           {/* Manual Antivirus & Sandbox Checks */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
-              <div className="border-b border-slate-800 pb-3">
-                <h3 className="text-sm font-bold text-white">
+            <div className="pixel-card p-5 space-y-4">
+              <div className="border-b-2 border-slate-800 pb-3">
+                <h3 className="font-pixel text-xs uppercase tracking-wider text-white">
                   Manual Antivirus Evidence
                 </h3>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs font-mono text-slate-400 mt-1">
                   Record external antivirus results. Selecting Threat Detected blocks approval.
                 </p>
               </div>
@@ -937,16 +939,16 @@ export default function AssessmentDetailView({
                     aria-pressed={avStatusInput === opt}
                     disabled={!canReview}
                     onClick={() => setAvStatusInput(opt)}
-                    className={`py-2 px-2.5 rounded-lg text-xs font-semibold border transition disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                    className={`py-2 px-2.5 rounded-none text-[10px] font-pixel uppercase border-2 transition disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                       avStatusInput === opt
                         ? opt === "Pending"
-                          ? "bg-slate-600 text-white border-slate-400"
+                          ? "bg-slate-600 text-white border-slate-300 shadow-pixel-sm"
                           : opt === "Threat Detected"
-                          ? "bg-rose-500 text-slate-950 border-rose-400"
+                          ? "bg-rose-500 text-slate-950 border-rose-300 shadow-pixel-sm"
                           : opt === "Investigation Required"
-                          ? "bg-amber-500 text-slate-950 border-amber-400"
-                          : "bg-emerald-500 text-slate-950 border-emerald-400"
-                        : "bg-slate-950 border-slate-800 text-slate-300"
+                          ? "bg-amber-500 text-slate-950 border-amber-300 shadow-pixel-sm"
+                          : "bg-emerald-500 text-slate-950 border-emerald-300 shadow-pixel-sm"
+                        : "bg-slate-950 border-slate-700 text-slate-300 hover:border-slate-500"
                     }`}
                   >
                     {opt}
@@ -957,7 +959,7 @@ export default function AssessmentDetailView({
               <div>
                 <label
                   htmlFor="av-ref-id"
-                  className="block text-xs font-semibold text-slate-200 mb-1"
+                  className="block font-pixel text-[10px] uppercase text-slate-200 mb-1"
                 >
                   Evidence Reference ID
                 </label>
@@ -967,14 +969,14 @@ export default function AssessmentDetailView({
                   value={avRefInput}
                   disabled={!canReview}
                   onChange={(e) => setAvRefInput(e.target.value)}
-                  className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white font-mono disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="pixel-input w-full px-3 py-2 text-xs disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="av-notes"
-                  className="block text-xs font-semibold text-slate-200 mb-1"
+                  className="block font-pixel text-[10px] uppercase text-slate-200 mb-1"
                 >
                   Notes
                 </label>
@@ -984,24 +986,24 @@ export default function AssessmentDetailView({
                   value={avNotesInput}
                   disabled={!canReview}
                   onChange={(e) => setAvNotesInput(e.target.value)}
-                  className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="pixel-input w-full px-3 py-2 text-xs disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400"
                 />
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
-              <div className="border-b border-slate-800 pb-3">
-                <h3 className="text-sm font-bold text-white">
+            <div className="pixel-card p-5 space-y-4">
+              <div className="border-b-2 border-slate-800 pb-3">
+                <h3 className="font-pixel text-xs uppercase tracking-wider text-white">
                   Manual Sandbox Evidence
                 </h3>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs font-mono text-slate-400 mt-1">
                   Record behavioral checks when executables, background services, admin privileges, or sensitive data require sandbox testing.
                 </p>
               </div>
 
               {selectedAssessment.sandbox_reasons.length > 0 ? (
-                <div className="rounded-xl bg-amber-950/40 border border-amber-500/40 p-3 text-xs text-amber-200">
-                  <div className="font-bold mb-1">Sandbox Triggers:</div>
+                <div className="rounded-none bg-amber-950/40 border-2 border-amber-500/60 p-3 text-xs font-mono text-amber-200">
+                  <div className="font-pixel text-[10px] uppercase mb-1">Sandbox Triggers:</div>
                   <ul className="list-disc list-inside space-y-0.5 text-xs">
                     {selectedAssessment.sandbox_reasons.map((r, idx) => (
                       <li key={idx}>{r}</li>
@@ -1009,7 +1011,7 @@ export default function AssessmentDetailView({
                   </ul>
                 </div>
               ) : (
-                <div className="rounded-xl bg-emerald-950/30 border border-emerald-500/30 p-3 text-xs text-emerald-200">
+                <div className="rounded-none bg-emerald-950/40 border-2 border-emerald-500/60 p-3 text-xs font-mono text-emerald-200">
                   No automatic sandbox triggers detected.
                 </div>
               )}
@@ -1018,7 +1020,7 @@ export default function AssessmentDetailView({
                 <div>
                   <label
                     htmlFor="sb-status"
-                    className="block text-xs font-semibold text-slate-200 mb-1"
+                    className="block font-pixel text-[10px] uppercase text-slate-200 mb-1"
                   >
                     Validation Status
                   </label>
@@ -1027,7 +1029,7 @@ export default function AssessmentDetailView({
                     value={sbStatusInput}
                     disabled={!canReview}
                     onChange={(e) => setSbStatusInput(e.target.value)}
-                    className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="pixel-input w-full px-3 py-2 text-xs disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     <option value="Not Required">Not Required</option>
                     <option value="Required - Pending">Required - Pending</option>
@@ -1038,7 +1040,7 @@ export default function AssessmentDetailView({
                 <div>
                   <label
                     htmlFor="sb-environment"
-                    className="block text-xs font-semibold text-slate-200 mb-1"
+                    className="block font-pixel text-[10px] uppercase text-slate-200 mb-1"
                   >
                     Sandbox Environment
                   </label>
@@ -1047,7 +1049,7 @@ export default function AssessmentDetailView({
                     value={sbTechInput}
                     disabled={!canReview}
                     onChange={(e) => setSbTechInput(e.target.value)}
-                    className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="pixel-input w-full px-3 py-2 text-xs disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     <option value="Windows Sandbox">Windows Sandbox</option>
                     <option value="Hyper-V Isolated VM">Hyper-V Isolated VM</option>
@@ -1059,7 +1061,7 @@ export default function AssessmentDetailView({
               <div>
                 <label
                   htmlFor="sb-observations"
-                  className="block text-xs font-semibold text-slate-200 mb-1"
+                  className="block font-pixel text-[10px] uppercase text-slate-200 mb-1"
                 >
                   Observations
                 </label>
@@ -1070,7 +1072,7 @@ export default function AssessmentDetailView({
                   disabled={!canReview}
                   onChange={(e) => setSbNotesInput(e.target.value)}
                   placeholder="Process, filesystem, or network observations..."
-                  className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white placeholder:text-slate-400 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="pixel-input w-full px-3 py-2 text-xs placeholder:text-slate-500 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-400"
                 />
               </div>
 
@@ -1079,7 +1081,7 @@ export default function AssessmentDetailView({
                   <button
                     type="button"
                     onClick={onSaveManualGates}
-                    className="rounded-lg bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 transition shadow focus-visible:ring-2 focus-visible:ring-emerald-300"
+                    className="pixel-btn bg-emerald-500 hover:bg-emerald-400 border-emerald-300 px-4 py-2 text-xs text-slate-950 shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-emerald-300"
                   >
                     Save Manual Checks
                   </button>
@@ -1089,14 +1091,14 @@ export default function AssessmentDetailView({
           </div>
 
           {/* Evidence Vault Files */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-800">
+          <div className="pixel-card p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b-2 border-slate-800">
               <div>
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <h3 className="font-pixel text-xs uppercase tracking-wider text-white flex items-center gap-2">
                   <FolderTree className="h-4 w-4 text-emerald-400" aria-hidden="true" />
                   Evidence Vault ({selectedAssessment.vault_artifacts.length} files)
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs font-mono text-slate-400 mt-0.5">
                   Retains source archive, file inventory, scanner JSON/HTML reports, and decision files.
                 </p>
               </div>
@@ -1108,7 +1110,7 @@ export default function AssessmentDetailView({
                     `${selectedAssessment.assessment_code}-Evidence-Vault.zip`
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 px-3.5 py-2 text-xs font-bold text-slate-950 transition focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="pixel-btn inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 border-emerald-300 px-3.5 py-2 text-xs text-slate-950 shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-emerald-300"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Download Vault (.zip)
@@ -1119,7 +1121,7 @@ export default function AssessmentDetailView({
               {selectedAssessment.vault_artifacts.map((art) => (
                 <div
                   key={art.relative_path}
-                  className="rounded-xl bg-slate-950/80 border border-slate-800 p-3 flex items-center justify-between"
+                  className="rounded-none bg-slate-950/90 border-2 border-slate-800 p-3 flex items-center justify-between"
                 >
                   <div className="min-w-0 pr-2">
                     <div className="text-xs font-mono uppercase text-emerald-300">
@@ -1128,7 +1130,7 @@ export default function AssessmentDetailView({
                     <div className="text-xs font-mono font-bold text-white truncate">
                       {art.filename}
                     </div>
-                    <div className="text-xs text-slate-400">
+                    <div className="text-xs font-mono text-slate-400">
                       {(art.size_bytes / 1024).toFixed(2)} KB
                     </div>
                   </div>
@@ -1140,7 +1142,7 @@ export default function AssessmentDetailView({
                         `${selectedAssessment.assessment_code}-${art.filename}`
                       )
                     }
-                    className="shrink-0 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-200 inline-flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="pixel-btn shrink-0 bg-slate-900 hover:bg-slate-800 border-slate-600 px-2.5 py-1.5 text-[10px] text-slate-200 inline-flex items-center gap-1 shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     <Download className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
                     Download
@@ -1151,8 +1153,8 @@ export default function AssessmentDetailView({
           </div>
 
           {/* Assessment Audit History */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-3">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+          <div className="pixel-card p-5 space-y-3">
+            <h3 className="font-pixel text-xs uppercase tracking-wider text-white flex items-center gap-2">
               <FileText className="h-4 w-4 text-emerald-400" aria-hidden="true" />
               Assessment Audit History ({selectedAssessment.audit_history.length})
             </h3>
@@ -1160,18 +1162,18 @@ export default function AssessmentDetailView({
               {selectedAssessment.audit_history.map((ev) => (
                 <div
                   key={ev.id}
-                  className="rounded-xl bg-slate-950/80 border border-slate-800 p-3 text-xs"
+                  className="rounded-none bg-slate-950/90 border-2 border-slate-800 p-3 text-xs font-mono"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono font-bold text-emerald-300">
+                    <span className="font-bold text-emerald-300">
                       {ev.event_type}
                     </span>
-                    <span className="font-mono text-xs text-slate-400">
+                    <span className="text-xs text-slate-400">
                       {ev.actor_email} ({ev.actor_role})
                     </span>
                   </div>
                   <p className="text-slate-200 mt-1">{ev.summary}</p>
-                  <div className="mt-1 flex flex-wrap items-center justify-between text-xs font-mono text-slate-400">
+                  <div className="mt-1 flex flex-wrap items-center justify-between text-xs text-slate-400">
                     <span>
                       {ev.previous_state || "-"} → {ev.new_state || "-"}
                     </span>
