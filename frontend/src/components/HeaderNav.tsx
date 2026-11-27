@@ -107,7 +107,7 @@ export default function HeaderNav({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-base font-bold tracking-tight text-white">
-                S-GATES
+                CODESECGATES
               </span>
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-mono font-semibold border ${

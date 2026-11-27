@@ -22,7 +22,7 @@ def seed_initial_data(
         if not admin:
             admin = User(
                 email=settings.ADMIN_EMAIL,
-                full_name="S-Gates Administrator",
+                full_name="CodeSecGates Administrator",
                 department="Platform & Security Engineering",
                 role="ADMIN",
                 hashed_password=get_password_hash(settings.ADMIN_PASSWORD),
@@ -190,6 +190,6 @@ def seed_initial_data(
         actor_email="admin@sgates.local",
         actor_role="ADMIN",
         event_type="SYSTEM_INITIALIZED",
-        summary="S-Gates Security Engine & Governance Portal initialized with baseline policies and sample assessments.",
+        summary="CodeSecGates Security Engine & Governance Portal initialized with baseline policies and sample assessments.",
     )
     db.commit()

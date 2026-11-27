@@ -11,7 +11,7 @@ GITHUB_API = "https://api.github.com"
 ALLOWED_GITHUB_HOSTS = {"api.github.com", "github.com", "codeload.github.com"}
 GITHUB_HEADERS = {
     "Accept": "application/vnd.github+json",
-    "User-Agent": "S-Gates-Security-Scanner",
+    "User-Agent": "CodeSecGates-Security-Scanner",
     "X-GitHub-Api-Version": "2022-11-28",
 }
 

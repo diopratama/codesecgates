@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    PROJECT_NAME: str = "S-Gates Application Security Gateway"
+    PROJECT_NAME: str = "CodeSecGates Application Security Gateway"
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
     APP_ENV: str = os.getenv("APP_ENV", "development")
@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     SEED_DEMO_ASSESSMENTS: bool = False
 
     DATABASE_URL: str = os.getenv(
-        "DATABASE_URL", "sqlite:///./s_gates_local.db"
+        "DATABASE_URL", "sqlite:///./codesecgates_local.db"
     )
     SECRET_KEY: str = os.getenv("SECRET_KEY", "")
     ALGORITHM: str = "HS256"

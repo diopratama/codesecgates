@@ -249,7 +249,7 @@ SEMGREP_SAST_RULES: List[Dict[str, str]] = [
         "title": "Deliberate / Suspicious Code Obfuscation Detected",
         "severity": "CRITICAL",
         "pattern": r"(?:base64\.b64decode\s*\([^)]+\).*exec|(?:exec|eval)\s*\(\s*base64\.b64decode|-EncodedCommand|fromCharCode\s*\(\s*(?:\d+\s*,\s*){8,})",
-        "description": "Obfuscated or base64-encoded execution blocks conceal runtime behavior and violate S-Gates code transparency controls.",
+        "description": "Obfuscated or base64-encoded execution blocks conceal runtime behavior and violate CodeSecGates code transparency controls.",
         "recommendation": "Remove all obfuscated or encoded execution blocks and submit human-readable source code.",
     },
 ]
@@ -418,7 +418,7 @@ def run_security_scanners(
                             "title": f"{rule_title} Detected ({rule_id})",
                             "description": (
                                 f"Gitleaks detected an embedded credential matching '{rule_title}' in {path} at line {idx}. "
-                                f"Value has been redacted to {REDACTED_SECRET_MASK} per S-Gates security policy."
+                                f"Value has been redacted to {REDACTED_SECRET_MASK} per CodeSecGates security policy."
                             ),
                             "file_path": path,
                             "line_number": idx,

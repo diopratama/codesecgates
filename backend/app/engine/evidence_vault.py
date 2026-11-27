@@ -80,7 +80,7 @@ def write_evidence_vault(
 
     trivy_txt_lines = [
         "================================================================================",
-        f" S-GATES {'AQUA TRIVY SCA & CONFIG' if is_external else 'HEURISTIC DEMO'} REPORT — {assessment_code}",
+        f" CODESECGATES {'AQUA TRIVY SCA & CONFIG' if is_external else 'HEURISTIC DEMO'} REPORT — {assessment_code}",
         *([] if is_external else [" WARNING: Trivy was not executed; results are illustrative only."]),
         "================================================================================",
         f" Application: {app_info.get('name')} (v{assessment_info.get('version')})",
@@ -368,7 +368,7 @@ def _render_html_report(
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>S-Gates Security Assessment Report: {html.escape(assessment_code)}</title>
+  <title>CodeSecGates Security Assessment Report: {html.escape(assessment_code)}</title>
   <style>
     body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 32px; background: #f8fafc; }}
     .card {{ background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 24px; margin-bottom: 24px; }}
@@ -381,7 +381,7 @@ def _render_html_report(
 </head>
 <body>
   <div class="card">
-    <h1>S-Gates Application Security Assessment Report</h1>
+    <h1>CodeSecGates Application Security Assessment Report</h1>
     <p><strong>Assessment ID:</strong> {html.escape(assessment_code)} &nbsp;|&nbsp; <strong>Technical Status:</strong> <span class="badge">{status}</span></p>
     {disclaimer_html}
   </div>

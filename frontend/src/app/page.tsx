@@ -668,9 +668,9 @@ export default function SGatesPortalPage() {
           className="w-full max-w-md space-y-5 rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl"
         >
           <div>
-            <h1 className="text-xl font-bold text-white">Sign in to S-Gates</h1>
+            <h1 className="text-xl font-bold text-white">Sign in to CodeSecGates</h1>
             <p className="mt-1 text-sm text-slate-400">
-              Sign in with your S-Gates email and password.
+              Sign in with your CodeSecGates email and password.
             </p>
           </div>
           {loginError && (

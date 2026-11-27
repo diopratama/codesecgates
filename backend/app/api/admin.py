@@ -100,7 +100,7 @@ def update_system_settings(
         actor_role=current_user.role,
         event_type="SYSTEM_CONFIG_UPDATED",
         summary=(
-            f"Updated S-Gates system configuration. Security Intelligence Status: "
+            f"Updated CodeSecGates system configuration. Security Intelligence Status: "
             f"{prev_intel}; scanner binaries are not installed."
         ),
         previous_state=prev_intel,

@@ -128,7 +128,7 @@ def _default_http_get_json(url: str, timeout: int) -> Optional[Dict[str, Any]]:
         return None
     headers = {
         "Accept": "application/json",
-        "User-Agent": "S-Gates-Registry-Checker/1.0",
+        "User-Agent": "CodeSecGates-Registry-Checker/1.0",
     }
     try:
         with httpx.Client(timeout=timeout) as client:

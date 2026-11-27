@@ -28,7 +28,7 @@ def evaluate_risk_decision(
     if not trivy_db_available or security_intel_status in {"OUTDATED", "UNAVAILABLE"}:
         reasons.append(
             f"Security Intelligence Status is {security_intel_status} (Trivy vulnerability database unavailable). "
-            "SCAN-ERROR enforced per S-Gates Section 30 policy."
+            "SCAN-ERROR enforced per CodeSecGates Section 30 policy."
         )
         return ("SCAN-ERROR", "HIGH", reasons)
 

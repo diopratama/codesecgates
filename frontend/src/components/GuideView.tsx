@@ -32,7 +32,7 @@ export default function GuideView({ systemSettings }: GuideViewProps) {
           </div>
           <div>
             <h1 className="text-2xl font-black text-white tracking-tight">
-              How S-Gates Works
+              How CodeSecGates Works
             </h1>
             <p className="text-xs text-slate-300 mt-1 max-w-2xl leading-relaxed">
               Scan GitHub repositories or source ZIPs for dependency CVEs, leaked credentials, unsafe code, malicious packages, and registry typosquatting before deployment.
@@ -68,11 +68,11 @@ export default function GuideView({ systemSettings }: GuideViewProps) {
         </div>
       </div>
 
-      {/* Section 1: What S-Gates Checks */}
+      {/* Section 1: What CodeSecGates Checks */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
         <h2 className="text-base font-bold text-white flex items-center gap-2">
           <Info className="h-5 w-5 text-emerald-400" aria-hidden="true" />
-          1. What S-Gates Checks
+          1. What CodeSecGates Checks
         </h2>
         <p className="text-xs text-slate-300 leading-relaxed">
           Internal tools built quickly or with AI coding assistants often ship with credentials left in source files, vulnerable or typosquatted dependencies, or unsafe execution calls.
@@ -107,7 +107,7 @@ export default function GuideView({ systemSettings }: GuideViewProps) {
           </div>
         </div>
         <p className="text-xs text-slate-300 leading-relaxed">
-          S-Gates scans each repository or archive before release, streams command output live to the terminal, and saves reports alongside a SHA-256 audit log.
+          CodeSecGates scans each repository or archive before release, streams command output live to the terminal, and saves reports alongside a SHA-256 audit log.
         </p>
       </div>
 
@@ -118,7 +118,7 @@ export default function GuideView({ systemSettings }: GuideViewProps) {
           2. Scanners and Registry Checks
         </h2>
         <p className="text-xs text-slate-300 leading-relaxed">
-          S-Gates runs five CLI security tools and live package registry lookups concurrently inside an isolated server workspace:
+          CodeSecGates runs five CLI security tools and live package registry lookups concurrently inside an isolated server workspace:
         </p>
 
         <div className="space-y-4">
@@ -256,7 +256,7 @@ export default function GuideView({ systemSettings }: GuideViewProps) {
             </div>
             <h3 className="font-bold text-white">Gate &amp; Live Terminal</h3>
             <p className="text-slate-300 text-xs leading-relaxed">
-              S-Gates checks ZIP safety, runs all five scanners plus registry checks concurrently, and streams log lines to the terminal.
+              CodeSecGates checks ZIP safety, runs all five scanners plus registry checks concurrently, and streams log lines to the terminal.
             </p>
           </div>
 
@@ -405,7 +405,7 @@ export default function GuideView({ systemSettings }: GuideViewProps) {
           <div className="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-1">
             <h3 className="font-bold text-white">Are extracted source files kept on disk?</h3>
             <p className="text-slate-300 leading-relaxed">
-              No. S-Gates unpacks source files into a temporary directory during the scan and deletes them once scanning finishes. Only metadata, HTML/JSON reports, and the Evidence Vault zip stay on disk.
+              No. CodeSecGates unpacks source files into a temporary directory during the scan and deletes them once scanning finishes. Only metadata, HTML/JSON reports, and the Evidence Vault zip stay on disk.
             </p>
           </div>
 
@@ -417,7 +417,7 @@ export default function GuideView({ systemSettings }: GuideViewProps) {
           </div>
 
           <div className="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-1">
-            <h3 className="font-bold text-white">Can teammates open S-Gates over the local network (LAN)?</h3>
+            <h3 className="font-bold text-white">Can teammates open CodeSecGates over the local network (LAN)?</h3>
             <p className="text-slate-300 leading-relaxed">
               Yes. Both services bind to <code className="text-emerald-300">0.0.0.0</code> with LAN CORS enabled, so teammates can reach the portal via your host IP on port <code className="text-emerald-300">3003</code>.
             </p>

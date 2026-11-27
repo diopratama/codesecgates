@@ -58,7 +58,7 @@ def health_check():
     all_ready = scanner_status["all_available"]
     return {
         "status": "healthy",
-        "service": "s-gates-security-gateway",
+        "service": "codesecgates-security-gateway",
         "version": settings.VERSION,
         "scanner_mode": scanner_status["scanner_mode"],
         "production_ready": all_ready,
@@ -82,7 +82,7 @@ def health_check():
                 "Risk-Decision-Engine",
             ]
             if all_ready
-            else ["S-Gates heuristic demo rules", "ZIP-Security-Gate", "Risk-Decision-Engine"]
+            else ["CodeSecGates heuristic demo rules", "ZIP-Security-Gate", "Risk-Decision-Engine"]
         ),
         "governance_principle": MANDATORY_GOVERNANCE_DISCLAIMER,
     }

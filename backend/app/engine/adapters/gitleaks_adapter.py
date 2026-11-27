@@ -162,7 +162,7 @@ class GitleaksAdapter(BaseScannerAdapter):
                     "title": desc,
                     "description": (
                         f"Gitleaks discovered an embedded secret ({rule_id}) in {rel_file} at line {line}. "
-                        f"Secret value has been strictly redacted per S-Gates Section 13 policy."
+                        f"Secret value has been strictly redacted per CodeSecGates Section 13 policy."
                     ),
                     "file_path": rel_file,
                     "line_number": line,

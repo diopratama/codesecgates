@@ -154,7 +154,7 @@ export default function LiveScanTerminal({
           <div className="h-full flex flex-col justify-between text-slate-400">
             <div className="space-y-2">
               <div className="text-emerald-400">
-                s-gates@scanner-engine:~$ ready --mode=external
+                codesecgates@scanner-engine:~$ ready --mode=external
               </div>
               <p className="text-slate-400 leading-relaxed font-sans text-xs">
                 Backend logs stream here once you start a GitHub or{" "}

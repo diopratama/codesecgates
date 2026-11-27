@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "S-Gates | Application Security Gateway",
+  title: "CodeSecGates | Application Security Gateway",
   description:
     "Pre-release source code scanner and approval gate for GitHub repositories and ZIP archives.",
   icons: {
