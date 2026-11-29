@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,8 +10,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        pixel: ["var(--font-pixel)", "ui-monospace", "monospace"],
-        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        pixel: ["var(--font-pixel)", "var(--font-mono)", "monospace"],
       },
       boxShadow: {
         "pixel-sm": "2px 2px 0 0 #020617",
@@ -27,4 +29,3 @@ const config: Config = {
   plugins: [],
 };
 export default config;
-

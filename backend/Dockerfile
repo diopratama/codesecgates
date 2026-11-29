@@ -1,5 +1,8 @@
 FROM python:3.12-slim AS builder
 
+ARG SEMGREP_VERSION=1.95.0
+ARG GUARDDOG_VERSION=3.2.0
+
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -12,14 +15,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir --user "setuptools<70"
 RUN pip install --no-cache-dir --user -r requirements.txt
-RUN pip install --no-cache-dir --user semgrep==1.95.0
+RUN pip install --no-cache-dir --user semgrep==${SEMGREP_VERSION}
 
 # Install GuardDog in an isolated virtualenv to avoid click/packaging conflicts with Semgrep
 RUN python3 -m venv /opt/guarddog-venv && \
-    /opt/guarddog-venv/bin/pip install --no-cache-dir guarddog==3.2.0
+    /opt/guarddog-venv/bin/pip install --no-cache-dir guarddog==${GUARDDOG_VERSION}
 
 # Final Runtime Image with Real Security Scanners Support (Trivy, Gitleaks, Semgrep, OSV-Scanner, GuardDog)
 FROM python:3.12-slim
+
+ARG TRIVY_VERSION=0.76.2
+ARG GITLEAKS_VERSION=8.30.1
+ARG OSV_SCANNER_VERSION=2.7.1
 
 WORKDIR /app
 
@@ -41,11 +48,11 @@ RUN ARCH=$(uname -m) && \
       aarch64|arm64) TRIVY_ARCH="ARM64"; GL_ARCH="arm64"; OSV_ARCH="arm64" ;; \
       *) echo "Unsupported arch: $ARCH" && exit 1 ;; \
     esac && \
-    curl -sfL "https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-${TRIVY_ARCH}.tar.gz" | tar -xz -C /usr/local/bin trivy && \
+    curl -sfL "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-${TRIVY_ARCH}.tar.gz" | tar -xz -C /usr/local/bin trivy && \
     chmod +x /usr/local/bin/trivy && \
-    curl -sfL "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_${GL_ARCH}.tar.gz" | tar -xz -C /usr/local/bin gitleaks && \
+    curl -sfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${GL_ARCH}.tar.gz" | tar -xz -C /usr/local/bin gitleaks && \
     chmod +x /usr/local/bin/gitleaks && \
-    curl -sfL "https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_${OSV_ARCH}" -o /usr/local/bin/osv-scanner && \
+    curl -sfL "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_${OSV_ARCH}" -o /usr/local/bin/osv-scanner && \
     chmod +x /usr/local/bin/osv-scanner
 
 COPY --chown=appuser:appuser --from=builder /opt/guarddog-venv /opt/guarddog-venv

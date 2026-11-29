@@ -34,17 +34,17 @@ export default function AdminGovernanceView({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Scanner Status */}
         <div className="pixel-card p-5 space-y-4">
-          <div className="flex items-center justify-between border-b-2 border-slate-800 pb-3">
+          <div className="flex items-center justify-between border-b-2 border-slate-200 dark:border-slate-800 pb-3">
             <div>
-              <h3 className="font-pixel text-sm uppercase tracking-wider text-white">
+              <h3 className="font-mono font-semibold text-sm uppercase tracking-wider text-slate-900 dark:text-white">
                 Scanner Binary Status
               </h3>
-              <p className="text-xs font-mono text-slate-400 mt-0.5">
+              <p className="text-xs font-mono text-slate-600 dark:text-slate-400 mt-0.5">
                 Installed CLI engines inside the backend container.
               </p>
             </div>
             <span
-              className={`rounded-none border-2 px-2.5 py-1 font-pixel text-[10px] uppercase shadow-pixel-sm ${
+              className={`rounded-none border-2 px-2.5 py-1 font-mono font-semibold text-xs uppercase shadow-[2px_2px_0_0_#cbd5e1] dark:shadow-pixel-sm${
                 systemSettings.security_intel_status === "HEALTHY"
                   ? "border-emerald-500/70 bg-emerald-950/60 text-emerald-200"
                   : "border-rose-500/70 bg-rose-950/60 text-rose-200"
@@ -58,10 +58,10 @@ export default function AdminGovernanceView({
             {scannerPills.map((s) => (
               <div
                 key={s.name}
-                className="rounded-none bg-slate-950 border-2 border-slate-800 p-3"
+                className="rounded-none bg-slate-100 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 p-3"
               >
-                <div className="font-pixel text-[10px] uppercase text-slate-400">{s.name}</div>
-                <div className="font-mono font-bold text-white mt-1">
+                <div className="font-mono font-semibold text-xs uppercase text-slate-600 dark:text-slate-400">{s.name}</div>
+                <div className="font-mono font-bold text-slate-900 dark:text-white mt-1">
                   v{s.version}
                 </div>
               </div>
@@ -71,37 +71,37 @@ export default function AdminGovernanceView({
 
         {/* ZIP Extraction Limits */}
         <div className="pixel-card p-5 space-y-4">
-          <div className="border-b-2 border-slate-800 pb-3">
-            <h3 className="font-pixel text-sm uppercase tracking-wider text-white">
+          <div className="border-b-2 border-slate-200 dark:border-slate-800 pb-3">
+            <h3 className="font-mono font-semibold text-sm uppercase tracking-wider text-slate-900 dark:text-white">
               Archive Extraction Limits
             </h3>
-            <p className="text-xs font-mono text-slate-400 mt-0.5">
+            <p className="text-xs font-mono text-slate-600 dark:text-slate-400 mt-0.5">
               Upload safety thresholds checked before scanning.
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="rounded-none bg-slate-950 border-2 border-slate-800 p-3">
-              <span className="font-pixel text-[10px] uppercase text-slate-400 block">Max ZIP Size</span>
-              <span className="text-base font-pixel font-bold text-white mt-1 block">
+            <div className="rounded-none bg-slate-100 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 p-3">
+              <span className="font-mono font-semibold text-xs uppercase text-slate-600 dark:text-slate-400 block">Max ZIP Size</span>
+              <span className="text-base font-pixel font-bold text-slate-900 dark:text-white mt-1 block">
                 {systemSettings.max_zip_size_mb} MB
               </span>
             </div>
-            <div className="rounded-none bg-slate-950 border-2 border-slate-800 p-3">
-              <span className="font-pixel text-[10px] uppercase text-slate-400 block">Max Expanded Size</span>
-              <span className="text-base font-pixel font-bold text-white mt-1 block">
+            <div className="rounded-none bg-slate-100 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 p-3">
+              <span className="font-mono font-semibold text-xs uppercase text-slate-600 dark:text-slate-400 block">Max Expanded Size</span>
+              <span className="text-base font-pixel font-bold text-slate-900 dark:text-white mt-1 block">
                 {systemSettings.max_expanded_size_mb} MB
               </span>
             </div>
-            <div className="rounded-none bg-slate-950 border-2 border-slate-800 p-3">
-              <span className="font-pixel text-[10px] uppercase text-slate-400 block">Max File Count</span>
-              <span className="text-base font-pixel font-bold text-white mt-1 block">
+            <div className="rounded-none bg-slate-100 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 p-3">
+              <span className="font-mono font-semibold text-xs uppercase text-slate-600 dark:text-slate-400 block">Max File Count</span>
+              <span className="text-base font-pixel font-bold text-slate-900 dark:text-white mt-1 block">
                 {systemSettings.max_file_count.toLocaleString()} files
               </span>
             </div>
-            <div className="rounded-none bg-slate-950 border-2 border-slate-800 p-3">
-              <span className="font-pixel text-[10px] uppercase text-slate-400 block">Scan Timeout</span>
-              <span className="text-base font-pixel font-bold text-white mt-1 block">
+            <div className="rounded-none bg-slate-100 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 p-3">
+              <span className="font-mono font-semibold text-xs uppercase text-slate-600 dark:text-slate-400 block">Scan Timeout</span>
+              <span className="text-base font-pixel font-bold text-slate-900 dark:text-white mt-1 block">
                 {systemSettings.max_scan_seconds}s
               </span>
             </div>
@@ -114,18 +114,18 @@ export default function AdminGovernanceView({
         <div className="rounded-none border-2 border-rose-600/80 bg-rose-950/30 p-5 shadow-pixel-rose space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h3 className="font-pixel text-xs uppercase tracking-wider text-rose-200 flex items-center gap-2">
+              <h3 className="font-mono font-semibold text-xs uppercase tracking-wider text-rose-900 dark:text-rose-200 flex items-center gap-2">
                 <Trash2 className="h-4 w-4 text-rose-400" aria-hidden="true" />
                 Purge All Scan History
               </h3>
-              <p className="text-xs font-mono text-slate-300 max-w-xl mt-1">
+              <p className="text-xs font-mono text-slate-700 dark:text-slate-300 max-w-xl mt-1">
                 Deletes all assessment records, findings, dependencies, and Evidence Vault folders on disk, then writes an immutable purge record to the SHA-256 audit log.
               </p>
             </div>
             <button
               type="button"
               onClick={onOpenPurgeModal}
-              className="pixel-btn inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-500 border-rose-400 text-white text-xs px-4 py-2.5 shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-rose-300"
+              className="pixel-btn inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-500 border-rose-400 text-white text-xs px-4 py-2.5 shadow-[2px_2px_0_0_#cbd5e1] dark:shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-rose-300"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               Purge Scan History
@@ -137,17 +137,17 @@ export default function AdminGovernanceView({
       {/* Audit Log */}
       {auditLogsData && (
         <div className="pixel-card p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-slate-200 dark:border-slate-800">
             <div>
-              <h3 className="font-pixel text-sm uppercase tracking-wider text-white">
+              <h3 className="font-mono font-semibold text-sm uppercase tracking-wider text-slate-900 dark:text-white">
                 Audit Log (Database SHA-256 Chain)
               </h3>
-              <p className="text-xs font-mono text-slate-400 mt-0.5">
+              <p className="text-xs font-mono text-slate-600 dark:text-slate-400 mt-0.5">
                 Each record hashes the previous entry in PostgreSQL.
               </p>
             </div>
             <span
-              className={`inline-flex items-center gap-1.5 rounded-none px-3 py-1 font-pixel text-[10px] uppercase border-2 shadow-pixel-sm ${
+              className={`inline-flex items-center gap-1.5 rounded-none px-3 py-1 font-mono font-semibold text-xs uppercase border-2 shadow-[2px_2px_0_0_#cbd5e1] dark:shadow-pixel-sm${
                 auditLogsData.chain_integrity_verified
                   ? "bg-emerald-950/70 text-emerald-200 border-emerald-500/70"
                   : "bg-rose-950/70 text-rose-200 border-rose-500/70"
@@ -162,25 +162,25 @@ export default function AdminGovernanceView({
             {auditLogsData.records.map((r) => (
               <div
                 key={r.id}
-                className="rounded-none bg-slate-950/90 border-2 border-slate-800 p-3 text-xs font-mono flex flex-col gap-1"
+                className="rounded-none bg-slate-50 dark:bg-slate-950/90 border-2 border-slate-200 dark:border-slate-800 p-3 text-xs font-mono flex flex-col gap-1"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-emerald-300">
+                    <span className="font-bold text-emerald-700 dark:text-emerald-300">
                       #{r.id} {r.event_type}
                     </span>
                     {r.assessment_code && (
-                      <span className="rounded-none border border-slate-700 bg-slate-900 px-2 py-0.5 text-xs text-sky-200">
+                      <span className="rounded-none border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 px-2 py-0.5 text-xs text-sky-900 dark:text-sky-200">
                         {r.assessment_code}
                       </span>
                     )}
                   </div>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-600 dark:text-slate-400">
                     {r.actor_email} [{r.actor_role}]
                   </span>
                 </div>
-                <p className="text-slate-200">{r.summary}</p>
-                <div className="flex flex-wrap items-center justify-between text-xs text-slate-400 pt-1">
+                <p className="text-slate-800 dark:text-slate-200">{r.summary}</p>
+                <div className="flex flex-wrap items-center justify-between text-xs text-slate-600 dark:text-slate-400 pt-1">
                   <span>
                     {r.previous_state || "N/A"} → {r.new_state || "N/A"}
                   </span>

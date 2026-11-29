@@ -66,28 +66,28 @@ export default function LiveScanTerminal({
     switch (status) {
       case "running":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-none bg-amber-950/80 border-2 border-amber-500/70 px-2.5 py-0.5 font-pixel text-[10px] uppercase text-amber-200 shadow-pixel-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-none bg-amber-950/80 border-2 border-amber-500/70 px-2.5 py-0.5 font-mono font-semibold text-xs uppercase text-amber-200 shadow-pixel-sm">
             <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
             RUNNING
           </span>
         );
       case "completed":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-none bg-emerald-950/80 border-2 border-emerald-500/70 px-2.5 py-0.5 font-pixel text-[10px] uppercase text-emerald-200 shadow-pixel-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-none bg-emerald-950/80 border-2 border-emerald-500/70 px-2.5 py-0.5 font-mono font-semibold text-xs uppercase text-emerald-200 shadow-pixel-sm">
             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
             COMPLETED
           </span>
         );
       case "failed":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-none bg-rose-950/80 border-2 border-rose-500/70 px-2.5 py-0.5 font-pixel text-[10px] uppercase text-rose-200 shadow-pixel-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-none bg-rose-950/80 border-2 border-rose-500/70 px-2.5 py-0.5 font-mono font-semibold text-xs uppercase text-rose-200 shadow-pixel-sm">
             <XCircle className="h-3 w-3" aria-hidden="true" />
             FAILED
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-none bg-slate-800 border-2 border-slate-600 px-2.5 py-0.5 font-pixel text-[10px] uppercase text-slate-300 shadow-pixel-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-none bg-slate-800 border-2 border-slate-600 px-2.5 py-0.5 font-mono font-semibold text-xs uppercase text-slate-300 shadow-pixel-sm">
             IDLE
           </span>
         );
@@ -104,7 +104,7 @@ export default function LiveScanTerminal({
             <span className="h-2.5 w-2.5 rounded-none bg-amber-500 border border-amber-300" />
             <span className="h-2.5 w-2.5 rounded-none bg-emerald-500 border border-emerald-300" />
           </div>
-          <div className="flex items-center gap-1.5 font-pixel text-[11px] uppercase tracking-wider text-slate-200">
+          <div className="flex items-center gap-1.5 font-mono font-semibold text-xs uppercase tracking-wider text-slate-200">
             <Terminal className="h-3.5 w-3.5 text-emerald-400" />
             <span>Live Backend Terminal</span>
           </div>
@@ -112,7 +112,7 @@ export default function LiveScanTerminal({
 
         <div className="flex items-center gap-2">
           {status !== "idle" && (
-            <span className="text-[11px] font-mono text-slate-400">
+            <span className="text-xs font-mono text-slate-400">
               {elapsedSeconds.toFixed(1)}s
             </span>
           )}
@@ -121,7 +121,7 @@ export default function LiveScanTerminal({
       </div>
 
       {/* Pipeline Stage Stepper */}
-      <div className="grid grid-cols-5 gap-1.5 px-3 py-2 bg-slate-900/90 border-b-2 border-slate-800 font-pixel text-[10px] uppercase">
+      <div className="grid grid-cols-5 gap-1.5 px-3 py-2 bg-slate-900/90 border-b-2 border-slate-800 font-mono font-semibold text-xs uppercase">
         {PIPELINE_STAGES.map((stage) => {
           const isReached = seenStages.has(stage.key);
           const isCurrent = status === "running" && lastStage === stage.key;
@@ -148,7 +148,7 @@ export default function LiveScanTerminal({
       {/* Scrollable Terminal Body with subtle CRT scanlines */}
       <div
         ref={scrollContainerRef}
-        className="pixel-crt h-[430px] overflow-y-auto bg-slate-950 p-3.5 font-mono text-[11px] leading-relaxed space-y-1.5"
+        className="pixel-crt h-[430px] overflow-y-auto bg-slate-950 p-3.5 font-mono text-xs leading-relaxed space-y-1.5"
       >
         {logs.length === 0 ? (
           <div className="h-full flex flex-col justify-between text-slate-400">
@@ -160,8 +160,8 @@ export default function LiveScanTerminal({
                 Backend logs stream here once you start a GitHub or{" "}
                 <code className="text-emerald-300">.zip</code> scan.
               </p>
-              <div className="rounded-none border-2 border-slate-800 bg-slate-900/70 p-3 space-y-1 text-[11px] text-slate-400">
-                <div className="font-pixel text-[10px] uppercase text-slate-200 mb-1.5">
+              <div className="rounded-none border-2 border-slate-800 bg-slate-900/70 p-3 space-y-1 text-xs text-slate-400">
+                <div className="font-mono font-semibold text-xs uppercase text-slate-200 mb-1.5">
                   Pipeline stages:
                 </div>
                 <div>1. Repository fetch / ZIP upload intake</div>
@@ -219,7 +219,7 @@ export default function LiveScanTerminal({
       </div>
 
       {/* Terminal Controls Bar */}
-      <div className="flex items-center justify-between px-3.5 py-2 bg-slate-900 border-t-2 border-slate-800 text-[11px] font-mono">
+      <div className="flex items-center justify-between px-3.5 py-2 bg-slate-900 border-t-2 border-slate-800 text-xs font-mono">
         <label className="flex items-center gap-1.5 text-slate-400 cursor-pointer select-none">
           <input
             type="checkbox"
@@ -248,7 +248,7 @@ export default function LiveScanTerminal({
               <div className="font-mono font-bold text-emerald-300">
                 {completedAssessment.assessment_code}
               </div>
-              <div className="text-[11px] font-mono text-slate-300">
+              <div className="text-xs font-mono text-slate-300">
                 Status:{" "}
                 <strong className="text-white">
                   {completedAssessment.technical_status}
@@ -256,7 +256,7 @@ export default function LiveScanTerminal({
                 • Findings: {completedAssessment.findings.length}
               </div>
             </div>
-            <span className="rounded-none bg-slate-900 border-2 border-slate-700 px-2 py-1 font-pixel text-[10px] text-slate-200">
+            <span className="rounded-none bg-slate-900 border-2 border-slate-700 px-2 py-1 font-mono font-semibold text-xs text-slate-200">
               {completedAssessment.risk_level} RISK
             </span>
           </div>
@@ -273,7 +273,7 @@ export default function LiveScanTerminal({
 
       {status === "failed" && errorMessage && (
         <div className="p-3.5 bg-rose-950/50 border-t-2 border-rose-500/70 text-xs font-mono text-rose-200">
-          <strong className="font-pixel text-[11px] uppercase text-rose-300 block mb-0.5">Scan Failed:</strong>
+          <strong className="font-mono font-semibold text-xs uppercase text-rose-300 block mb-0.5">Scan Failed:</strong>
           <span>{errorMessage}</span>
         </div>
       )}

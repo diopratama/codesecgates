@@ -23,17 +23,22 @@ import {
   SystemSettings,
   UserPersona,
 } from "@/lib/api";
+import dynamic from "next/dynamic";
 import HeaderNav, { ActiveTab } from "@/components/HeaderNav";
 import OverviewDashboard from "@/components/OverviewDashboard";
-import NewScanView from "@/components/NewScanView";
-import AssessmentDetailView, {
-  StudioSubTab,
-} from "@/components/AssessmentDetailView";
-import InventoryView from "@/components/InventoryView";
-import AdminGovernanceView from "@/components/AdminGovernanceView";
-import GuideView from "@/components/GuideView";
+import type { StudioSubTab } from "@/components/AssessmentDetailView";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import type { TerminalScanStatus } from "@/components/LiveScanTerminal";
+
+const NewScanView = dynamic(() => import("@/components/NewScanView"));
+const AssessmentDetailView = dynamic(
+  () => import("@/components/AssessmentDetailView")
+);
+const InventoryView = dynamic(() => import("@/components/InventoryView"));
+const AdminGovernanceView = dynamic(
+  () => import("@/components/AdminGovernanceView")
+);
+const GuideView = dynamic(() => import("@/components/GuideView"));
 
 type ConfirmActionState =
   | { type: "delete-assessment"; code: string }
@@ -662,23 +667,23 @@ export default function SGatesPortalPage() {
 
   if (needsLogin) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#070b14] px-4 text-slate-100">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#070b14] px-4 text-slate-900 dark:text-slate-100">
         <form
           onSubmit={handleLogin}
-          className="w-full max-w-md space-y-5 rounded-none border-2 border-emerald-500/70 bg-[#0b1120] p-8 shadow-pixel-emerald"
+          className="w-full max-w-md space-y-5 rounded-none border-2 border-emerald-500/70 bg-white dark:bg-[#0b1120] p-8 shadow-pixel-emerald"
         >
           <div>
-            <h1 className="font-pixel text-lg uppercase tracking-wider text-white">
+            <h1 className="font-pixel text-lg uppercase tracking-wider text-slate-900 dark:text-white">
               Sign in to CodeSecGates
             </h1>
-            <p className="mt-1.5 text-xs font-mono text-slate-400">
+            <p className="mt-1.5 text-xs font-mono text-slate-600 dark:text-slate-400">
               Sign in with your CodeSecGates email and password.
             </p>
           </div>
           {loginError && (
             <div
               role="alert"
-              className="rounded-none border-2 border-rose-500/70 bg-rose-950/60 p-3 text-xs font-mono text-rose-200"
+              className="rounded-none border-2 border-rose-500/70 bg-rose-50 dark:bg-rose-950/60 p-3 text-xs font-mono text-rose-900 dark:text-rose-200"
             >
               {loginError}
             </div>
@@ -686,7 +691,7 @@ export default function SGatesPortalPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="login-email"
-              className="block font-pixel text-[11px] uppercase text-slate-200"
+              className="block font-mono font-semibold text-xs uppercase text-slate-800 dark:text-slate-200"
             >
               Email
             </label>
@@ -703,7 +708,7 @@ export default function SGatesPortalPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="login-password"
-              className="block font-pixel text-[11px] uppercase text-slate-200"
+              className="block font-mono font-semibold text-xs uppercase text-slate-800 dark:text-slate-200"
             >
               Password
             </label>
@@ -720,7 +725,7 @@ export default function SGatesPortalPage() {
           <button
             type="submit"
             disabled={loginSubmitting}
-            className="pixel-btn w-full bg-emerald-500 hover:bg-emerald-400 border-emerald-300 px-4 py-2.5 text-xs text-slate-950 shadow-pixel-sm disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-emerald-300"
+            className="pixel-btn w-full bg-emerald-500 hover:bg-emerald-400 border-emerald-300 px-4 py-2.5 text-xs text-slate-950 shadow-[2px_2px_0_0_#cbd5e1] dark:shadow-pixel-sm disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-emerald-300"
           >
             {loginSubmitting ? "Signing in..." : "Sign in"}
           </button>
@@ -730,13 +735,13 @@ export default function SGatesPortalPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col text-slate-100">
+    <div className="min-h-screen flex flex-col text-slate-900 dark:text-slate-100">
       {dashboardData?.scanner_mode === "heuristic-demo" && (
         <div
           role="alert"
           className="border-b-2 border-amber-500/70 bg-amber-950/90 px-6 py-2.5 text-xs font-mono text-amber-100"
         >
-          <strong className="font-pixel text-[11px] uppercase">DEMO MODE:</strong> External scanner binaries are not installed in this environment. Assessments are marked SCAN-ERROR and cannot be approved.
+          <strong className="font-mono font-semibold text-xs uppercase">DEMO MODE:</strong> External scanner binaries are not installed in this environment. Assessments are marked SCAN-ERROR and cannot be approved.
         </div>
       )}
 
@@ -744,7 +749,7 @@ export default function SGatesPortalPage() {
         dashboardData?.scanner_mode !== "heuristic-demo" && (
           <div
             role="alert"
-            className="bg-rose-950/90 border-b-2 border-rose-500/70 px-6 py-2.5 flex items-center text-xs font-mono text-rose-200 gap-2 font-semibold"
+            className="bg-rose-950/90 border-b-2 border-rose-500/70 px-6 py-2.5 flex items-center text-xs font-mono text-rose-900 dark:text-rose-200 gap-2 font-semibold"
           >
             <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0" aria-hidden="true" />
             <span>
@@ -774,7 +779,7 @@ export default function SGatesPortalPage() {
           className="fixed bottom-6 right-6 z-50 max-w-lg w-full px-4"
         >
           <div
-            className={`rounded-none border-2 px-4 py-3.5 text-xs font-mono font-semibold flex items-center justify-between shadow-pixel-lg ${
+            className={`rounded-none border-2 px-4 py-3.5 text-xs font-mono font-semibold flex items-center justify-between shadow-[6px_6px_0_0_#cbd5e1] dark:shadow-pixel-lg${
               bannerMsg.type === "error"
                 ? "bg-rose-950/95 border-rose-500 text-rose-100"
                 : bannerMsg.type === "success"
@@ -785,7 +790,7 @@ export default function SGatesPortalPage() {
             <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className={`inline-block w-2.5 h-2.5 rounded-none shrink-0 ${
+                className={`inline-block w-2.5 h-2.5 rounded-none shrink-0${
                   bannerMsg.type === "error"
                     ? "bg-rose-400 animate-pulse"
                     : bannerMsg.type === "success"
@@ -798,7 +803,7 @@ export default function SGatesPortalPage() {
             <button
               type="button"
               onClick={() => setBannerMsg(null)}
-              className="font-pixel text-[10px] uppercase underline ml-4 opacity-90 hover:opacity-100 transition shrink-0 focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-none px-1"
+              className="font-mono font-semibold text-xs uppercase underline ml-4 opacity-90 hover:opacity-100 transition shrink-0 focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-none px-1"
             >
               Dismiss
             </button>
@@ -813,7 +818,7 @@ export default function SGatesPortalPage() {
               {[0, 1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="h-24 rounded-none border-2 border-slate-800 bg-slate-900/60"
+                  className="h-24 rounded-none border-2 border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/60"
                 />
               ))}
             </div>
@@ -821,7 +826,7 @@ export default function SGatesPortalPage() {
               {[0, 1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="h-36 rounded-none border-2 border-slate-800 bg-slate-900/60"
+                  className="h-36 rounded-none border-2 border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/60"
                 />
               ))}
             </div>
