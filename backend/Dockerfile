@@ -1,6 +1,6 @@
 FROM python:3.12-slim AS builder
 
-ARG SEMGREP_VERSION=1.95.0
+ARG SEMGREP_VERSION=1.188.0
 ARG GUARDDOG_VERSION=3.2.0
 
 WORKDIR /app
@@ -24,7 +24,7 @@ RUN python3 -m venv /opt/guarddog-venv && \
 # Final Runtime Image with Real Security Scanners Support (Trivy, Gitleaks, Semgrep, OSV-Scanner, GuardDog)
 FROM python:3.12-slim
 
-ARG TRIVY_VERSION=0.76.2
+ARG TRIVY_VERSION=0.77.0
 ARG GITLEAKS_VERSION=8.30.1
 ARG OSV_SCANNER_VERSION=2.7.1
 
