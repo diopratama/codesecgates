@@ -44,7 +44,7 @@ services:
       - SHAREPOINT_VAULT_URL=${SHAREPOINT_VAULT_URL:-https://example.invalid/sharepoint-vault}
       - TEAMS_WEBHOOK_URL=${TEAMS_WEBHOOK_URL:-https://example.invalid/teams-webhook}
       - FRESHSERVICE_DOMAIN=${FRESHSERVICE_DOMAIN:-example.invalid}
-      - ALLOWED_ORIGINS=http://localhost:3003,http://127.0.0.1:3003,http://localhost:3000,http://127.0.0.1:3000,http://172.26.14.160:3003
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3003,http://127.0.0.1:3003,http://localhost:3000,http://127.0.0.1:3000}
     volumes:
       - evidence_vault_codesecgates:/app/evidence_vault
       - trivy_cache_codesecgates:/home/appuser/.cache
