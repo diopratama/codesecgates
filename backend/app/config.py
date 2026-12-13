@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     GUARDDOG_BINARY_PATH: str = os.getenv("GUARDDOG_BINARY_PATH", "guarddog")
     GUARDDOG_MAX_PACKAGES: int = int(os.getenv("GUARDDOG_MAX_PACKAGES", "20"))
     SUPPLY_CHAIN_CACHE_TTL_SECONDS: int = int(os.getenv("SUPPLY_CHAIN_CACHE_TTL_SECONDS", "21600"))
+    SCANNER_STATUS_CACHE_TTL_SECONDS: int = int(os.getenv("SCANNER_STATUS_CACHE_TTL_SECONDS", "300"))
     REGISTRY_HTTP_TIMEOUT_SECONDS: int = int(os.getenv("REGISTRY_HTTP_TIMEOUT_SECONDS", "8"))
     SCANNER_TIMEOUT_SECONDS: int = min(int(os.getenv("SCANNER_TIMEOUT_SECONDS", "60")), 120)
 

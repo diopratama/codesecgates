@@ -1,77 +1,120 @@
+<div align="center">
+
 # CodeSecGates
 
-**CodeSecGates** (`codesecgates`) is an application security gateway and release-gate platform for scanning GitHub repositories and `.zip` source archives before deployment. It orchestrates Aqua Trivy, Gitleaks, Semgrep SAST, Google OSV-Scanner, Datadog GuardDog, and a PyPI/npm Registry Metadata Checker concurrently in an isolated workspace, streams live scan progress to the browser, computes automated risk decisions, and generates a SHA-256 chained audit log alongside a downloadable Evidence Vault archive.
+**Verify every repository and `.zip` archive before it reaches release.**
 
-## Features
+An automated application security gateway and release-gate platform that orchestrates **5 security scanners + live registry intelligence** concurrently in an isolated workspace, streams live progress to your browser, and seals approvals in a **SHA-256 Evidence Vault**.
 
-### Security & Supply-Chain Scanners
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI_Python_3.12-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Next.js](https://img.shields.io/badge/Frontend-Next.js_16_React_19-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL_16-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=flat-square)](LICENSE)
+
+[Quick Start](#-quick-start-docker-compose) · [Security Engines](#-51-security--supply-chain-engines) · [Screenshots](#-screenshots) · [Auth & Production](#-authentication--production-considerations)
+
+<br />
+
+![CodeSecGates Landing Hero](docs/screenshots/01-landing-hero.jpg)
+
+</div>
+
+---
+
+## Why CodeSecGates?
+
+Modern teams ship fast with AI coding assistants and open-source packages—which also increases the risk of **leaked API keys**, **vulnerable dependencies**, **malicious install scripts**, and **typosquatting packages** slipping into production.
+
+**CodeSecGates** acts as a single, self-hosted pre-release gate:
+
+- **GitHub & ZIP Intake** — Scan public/private GitHub repositories (with transient read-only tokens that are never saved) or local `.zip` archives.
+- **Fail-Closed ZIP Security Gate** — Blocks zip bombs (`MAX_ZIP_SIZE_MB=50`, `MAX_EXPANDED_SIZE_MB=128`, `MAX_FILE_COUNT=5000`), path traversal (`../../`), and symlinks before extraction.
+- **Zero-Leak Secret Masking** — Gitleaks redacts matched credentials to `********************` *before* writing to PostgreSQL, disk, or browser logs.
+- **Live NDJSON Terminal** — Watch every stage (`INTAKE -> ZIP_GATE -> SCANNERS -> RISK_ENGINE -> VAULT`) stream in real time.
+- **Automated Release Decisions** — Evaluates scans into `PASS-WITH-MANUAL-CHECKS`, `REVIEW`, `REJECT`, or `SCAN-ERROR`.
+- **SHA-256 Evidence Vault & Audit Chain** — Exports a complete `.zip` evidence bundle (`scan-summary.html`, `scan-summary.json`, raw scanner reports, `file-inventory.csv`) and chains every action with SHA-256 signatures.
+
+---
+
+## Architecture & Scan Pipeline
+
+```mermaid
+flowchart LR
+    A[GitHub Repo / .zip Upload] --> B[ZIP Security Gate]
+    B --> C{5+1 Concurrent Scanners}
+    C --> C1[Aqua Trivy]
+    C --> C2[Gitleaks]
+    C --> C3[Semgrep SAST]
+    C --> C4[OSV-Scanner]
+    C --> C5[GuardDog]
+    C --> C6[PyPI/npm Registry Intel]
+    C1 & C2 & C3 & C4 & C5 & C6 --> D[Risk Decision Engine]
+    D --> E[Evidence Vault .zip + SHA-256 Audit Chain]
+```
+
+---
+
+## 5+1 Security & Supply-Chain Engines
 
 All scanners run concurrently in an isolated temporary workspace with graceful offline fallback:
 
-- **Aqua Trivy (`trivy fs`)**: Scans Python, Node.js, Go, and Java manifests for known CVEs, and inspects Dockerfiles and IaC files for misconfigurations (such as containers running as `root`).
-- **Gitleaks (`gitleaks dir`)**: Detects embedded secrets across 160+ token and key patterns and redacts matched values as `********************` before persisting to PostgreSQL, disk, or browser logs.
-- **Semgrep SAST (`semgrep scan`)**: Evaluates source code against OWASP Top 10 and CWE rules for SQL injection, command injection, unsafe deserialization, XSS, and weak cryptography.
-- **Google OSV-Scanner (`osv-scanner scan`)**: Checks lockfiles and manifests against OSV advisories, including OpenSSF Malicious Packages (`MAL-*`), which flag `Potentially Malicious Package` and trigger `REJECT`.
-- **Datadog GuardDog (`guarddog pypi/npm scan`)**: Inspects direct PyPI and npm manifest packages (capped at `GUARDDOG_MAX_PACKAGES=20` per scan with a 6-hour in-memory cache) for malicious `setup.py` or `postinstall` scripts, hidden payloads, and environment variable exfiltration.
-- **PyPI & npm Registry Metadata Checker**: Queries `pypi.org` and `registry.npmjs.org` (6-hour in-memory cache) for `last_release_date`, `publisher_identity`, `maintainer_status` (`ABANDONED` when stale over 2 years, `MAINTENANCE REVIEW` when deprecated), and typosquatting similarity (`Typosquatting Suspect`).
+| Engine | Version | Focus Area | Key Gate Behavior |
+|---|---|---|---|
+| **Aqua Trivy** (`trivy fs`) | `v0.76.2` | SCA & IaC Config | Detects CVEs across Python, Node.js, Go, Java manifests and Dockerfile/IaC misconfigurations (e.g. `root` user). |
+| **Gitleaks** (`gitleaks dir`) | `v8.30.1` | Secret Detection | Checks 160+ token/key patterns and redacts matched secrets as `********************` prior to storage. |
+| **Semgrep SAST** (`semgrep scan`) | `v1.95.0` | Static Code Analysis | Evaluates OWASP Top 10 & CWE rules (SQLi, command injection, unsafe deserialization, XSS, weak crypto). |
+| **Google OSV-Scanner** (`osv-scanner`) | `v2.7.1` | OSV & Malware (`MAL-*`) | Cross-checks lockfiles against OSV advisories & OpenSSF Malicious Packages (`MAL-*` triggers `REJECT`). |
+| **Datadog GuardDog** (`guarddog`) | `v3.2.0` | Package Behavior | Inspects direct PyPI/npm packages (up to `GUARDDOG_MAX_PACKAGES=20`, 6h cache) for malicious `setup.py` / `postinstall` hooks. |
+| **Registry Metadata Checker** | Live API | Abandonment & Typosquatting | Queries `pypi.org` & `registry.npmjs.org` (6h cache) to flag stale (`>2y` = `ABANDONED`), deprecated, or `Typosquatting Suspect` packages. |
 
-### Intake, ZIP Security Gate & Live Streaming
+---
 
-- **Flexible Source Intake**: Accepts public or private GitHub repository URLs (with an optional branch/tag and transient read-only fine-grained token that is never saved or logged), `.zip` source archive uploads, and built-in sample `.zip` presets.
-- **ZIP Security Gate**: Before extraction, validates file extension, archive integrity, file count (`MAX_FILE_COUNT=5000`), compressed size (`MAX_ZIP_SIZE_MB=50`), expanded size (`MAX_EXPANDED_SIZE_MB=128`), compression ratio (zip-bomb protection), path traversal (`../../`), and symlinks.
-- **Live Backend Terminal**: Streams NDJSON stage updates (`INTAKE` -> `ZIP_GATE` -> `SCANNERS` -> `RISK_ENGINE` -> `VAULT`), sanitized commands, execution runtimes, and finding counts in real time to the browser.
+## Screenshots
 
-### Risk Decision Engine, Evidence Vault & Governance
+### Overview Dashboard & Live Scan Terminal
 
-- **Automated Release Decisions**: Evaluates every scan as `PASS-WITH-MANUAL-CHECKS`, `REVIEW`, `REJECT`, or `SCAN-ERROR` alongside remediation guidance, version tracking (`SG-APP-XXXX` / `SG-YYYY-NNNNN`), and manual antivirus/sandbox gate fields.
-- **Finding Triage & Re-Evaluation**: Supports updating finding statuses (`Open`, `False Positive`, `Resolved`, `Accepted`), reviewing dependencies, creating ITSM tickets (Freshservice integration), syncing evidence to SharePoint, sending Microsoft Teams webhook notifications, and re-evaluating assessments.
-- **Evidence Vault**: Packages `Submission/Source.zip`, `Inventory/file-inventory.csv`, `Reports/scan-summary.html`, `scan-summary.json`, `trivy-report.json`, `trivy-report.txt`, `gitleaks-report.json`, `semgrep-report.json`, `supply-chain-report.json`, `Evidence/antivirus-result`, `Evidence/sandbox-result`, and `Approval/decision` into a downloadable `.zip` bundle.
-- **Immutable Audit Chain**: Chains every submission, finding update, manual gate update, approval decision, and deletion in a SHA-256 `AuditRecord` log.
-
-### Web Portal & Role-Based Access Control (RBAC)
-
-- **Web Portal**: Built with Next.js 16 featuring **Overview** (interactive status filters and search), **New Scan** (ZIP/GitHub intake + Live Backend Terminal), **Results** (findings, dependencies, manual gates, Evidence Vault downloads), **Inventory** (application registry), **Admin & Audit** (system settings, SHA-256 audit log, event notifications), and **User Guide**.
-- **JWT Authentication & Roles**: Supports `ADMIN`, `SECURITY_REVIEWER`, `IT_REVIEWER`, and `CITIZEN_DEVELOPER` roles. Administrators can configure system settings, delete individual assessments, delete applications from the Application Inventory (removing linked assessments and Evidence Vault directories), or purge scan history while preserving immutable audit events (`ASSESSMENT_DELETED`, `APPLICATION_DELETED`, `SCAN_HISTORY_PURGED`).
-
-## Tech Stack
-
-| Layer | Technology |
+| Overview Dashboard | New Scan & Live Backend Terminal |
 |---|---|
-| Backend API | FastAPI (Python 3.12), SQLAlchemy 2.0, Pydantic v2, Uvicorn |
-| Security Scanners | Aqua Trivy (`v0.76.2`), Gitleaks (`v8.30.1`), Semgrep (`v1.95.0`), OSV-Scanner (`v2.7.1`), GuardDog (`v3.2.0` in `/opt/guarddog-venv`) |
-| Registry Lookup | Public PyPI (`pypi.org`) and npm (`registry.npmjs.org`) JSON APIs with 6-hour TTL caching |
-| Database | PostgreSQL 16 (Docker) / SQLite (local dev & automated test suite) |
-| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS, Lucide Icons |
-| Streaming | NDJSON `StreamingResponse` on port `8003` over CORS |
+| ![Overview Dashboard](docs/screenshots/03-overview-dashboard.jpg) | ![New Scan Terminal](docs/screenshots/04-new-scan-terminal.png) |
 
-## Network and Outbound Access
+<details>
+<summary><strong>Explore more views (Assessment Results, Application Inventory, Architecture, Scanner Guide)</strong></summary>
 
-`osv-scanner`, `guarddog`, and the Registry Metadata Checker make outbound HTTPS calls from `codesecgates_backend` to `api.osv.dev`, `pypi.org`, and `registry.npmjs.org`. When outbound HTTPS is unavailable, CodeSecGates logs a warning in the Live Backend Terminal and continues scanning offline with Trivy, Gitleaks, and Semgrep.
+<br />
 
-Both GuardDog and the Registry Metadata Checker cache results in memory for 6 hours (`SUPPLY_CHAIN_CACHE_TTL_SECONDS=21600`), and GuardDog inspects up to 20 direct manifest packages per scan (`GUARDDOG_MAX_PACKAGES=20`).
+| Assessment Results & Reviewer Sign-Off | Application Inventory |
+|---|---|
+| ![Assessment Results](docs/screenshots/05-assessment-results.jpg) | ![Application Inventory](docs/screenshots/06-application-inventory.png) |
+
+| Security Architecture & Evidence Vault | Scanner & Registry Checks Guide |
+|---|---|
+| ![Landing Architecture](docs/screenshots/02-landing-architecture.jpg) | ![Scanner Guide](docs/screenshots/07-scanner-guide.jpg) |
+
+</details>
+
+---
 
 ## Quick Start (Docker Compose)
+
+> **Prerequisites:** Docker & Docker Compose v2 (`docker compose`).
 
 ```bash
 # 1. Clone the repository
 git clone https://github.com/diopratama/codesecgates.git
 cd codesecgates
 
-# 2. Copy environment template and configure secrets
+# 2. Copy the environment template
 cp .env.example .env
-# Edit .env: set unique DB_PASSWORD, SECRET_KEY (>= 32 chars), ADMIN_EMAIL, and ADMIN_PASSWORD
 
-# 3. Build and start PostgreSQL, Backend (with all 5 security scanners), and Frontend
-make run-docker
+# 3. Build and start PostgreSQL, Backend (all 5 scanners pre-installed), and Frontend
+docker compose up --build -d
 ```
 
-Both frontend (`0.0.0.0:3003`) and backend (`0.0.0.0:8003`) bind to all interfaces with dynamic LAN CORS enabled:
+Open your browser:
 
-- **Web portal**: [http://localhost:3003](http://localhost:3003) (or `http://<your-host-ip>:3003` over LAN)
-- **API & Swagger docs**: [http://localhost:8003/docs](http://localhost:8003/docs)
-- **Health check**: [http://localhost:8003/health](http://localhost:8003/health)
-- **Readiness check**: [http://localhost:8003/ready](http://localhost:8003/ready)
-- **PostgreSQL**: `127.0.0.1:5436`
+- **Web Portal:** [http://localhost:3003](http://localhost:3003)
+- **API & Swagger Docs:** [http://localhost:8003/docs](http://localhost:8003/docs)
+- **Health Check:** [http://localhost:8003/health](http://localhost:8003/health)
 
 ### Local Development (without Docker)
 
@@ -83,30 +126,44 @@ make setup
 make run-local
 ```
 
-## Running Tests
+---
 
-Run the backend pytest suite (unit tests, adapter parsing, registry metadata checks, GitHub source validation, RBAC, audit chain, deletion/purge, and live NDJSON streaming):
+## Authentication & Production Considerations
+
+> [!IMPORTANT]
+> **Development Default (`AUTH_DISABLED=true`):**
+> In `.env.example`, `AUTH_DISABLED=true` is enabled by default so you can evaluate CodeSecGates locally in development without configuring JWT secrets or seed accounts first (clicking **Enter Workspace** grants `ADMIN` access).
+>
+> **Before deploying to production**, you must address authentication:
+> 1. **Enable built-in JWT + RBAC auth**: Set `AUTH_DISABLED=false`, `APP_ENV=production`, a unique `SECRET_KEY` (>= 32 chars), `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` (>= 16 chars) in `.env`.
+> 2. **Or deploy behind a Zero-Trust proxy (e.g. Cloudflare Access / Tunnel)**: Keep ports `3003` and `8003` unexposed to the public internet and route traffic exclusively through Cloudflare Access. CodeSecGates automatically reads the `Cf-Access-Authenticated-User-Email` header to record the authenticated user in the SHA-256 `AuditRecord` chain.
+
+---
+
+## Tech Stack & Ports
+
+| Service | Tech Stack | Host Port | Container Port |
+|---|---|---|---|
+| **Frontend** (`codesecgates_frontend`) | Next.js 16 (App Router), React 19, Tailwind CSS, Lucide | `3003` | `3000` |
+| **Backend** (`codesecgates_backend`) | FastAPI (Python 3.12), SQLAlchemy 2.0, Pydantic v2, Uvicorn | `8003` | `8000` |
+| **Database** (`codesecgates_db`) | PostgreSQL 16 (Docker) / SQLite (local dev & tests) | `5436` | `5432` |
+
+### Running Tests
 
 ```bash
+# Backend pytest suite (unit tests, adapter parsing, RBAC, audit chain, AUTH_DISABLED)
 make test
-# Or locally with your Python environment:
+# Or locally:
 cd backend && pytest tests/ -v
-```
 
-Verify frontend linting, TypeScript checks, and the Next.js production build:
-
-```bash
+# Frontend lint & production build
 cd frontend && npm run lint && npm run build
 ```
 
-## Port Allocation
+---
 
-| Service | Host Port | Container Port |
-|---|---|---|
-| Frontend (`codesecgates_frontend`) | `3003` | `3000` |
-| Backend (`codesecgates_backend`) | `8003` | `8000` |
-| PostgreSQL (`codesecgates_db`) | `5436` | `5432` |
+## Support & License
 
-## License
+If you find **CodeSecGates** useful for securing your repositories and AI-generated apps, consider giving this repository a **Star** — it helps others discover the project!
 
-This project is licensed under the [MIT License](LICENSE).
+Licensed under the [MIT License](LICENSE).

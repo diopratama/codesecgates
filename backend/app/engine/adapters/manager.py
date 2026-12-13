@@ -3,6 +3,8 @@ import logging
 import os
 import shutil
 import tempfile
+import threading
+import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from app.config import settings
 from app.engine.adapters.base import AdapterResult
@@ -93,43 +95,88 @@ class ScannerManager:
         self.osv = OsvScannerAdapter(binary_path=osv_bin or settings.OSV_SCANNER_BINARY_PATH)
         self.guarddog = GuardDogAdapter(binary_path=guarddog_bin or settings.GUARDDOG_BINARY_PATH)
         self.registry = registry_checker or RegistryMetadataChecker()
+        self._status_lock = threading.Lock()
+        self._status_cache: Optional[Dict[str, Any]] = None
+        self._status_cache_expires_at: float = 0.0
 
-    def get_scanner_status(self) -> Dict[str, Any]:
-        """Queries the host/container environment for installed scanner CLIs."""
-        trivy_ok = self.trivy.is_available()
-        gitleaks_ok = self.gitleaks.is_available()
-        semgrep_ok = self.semgrep.is_available()
-        osv_ok = self.osv.is_available()
-        guarddog_ok = self.guarddog.is_available()
+    def get_scanner_status(self, force_refresh: bool = False) -> Dict[str, Any]:
+        """Queries the host/container environment for installed scanner CLIs (with TTL cache)."""
+        ttl = (
+            0
+            if settings.APP_ENV.lower() == "test"
+            else max(0, settings.SCANNER_STATUS_CACHE_TTL_SECONDS)
+        )
+        now = time.monotonic()
+        if not force_refresh and ttl > 0 and self._status_cache is not None and now < self._status_cache_expires_at:
+            return dict(self._status_cache)
 
-        core_ok = trivy_ok and gitleaks_ok and semgrep_ok
-        all_ok = core_ok and osv_ok and guarddog_ok
-        any_ok = trivy_ok or gitleaks_ok or semgrep_ok or osv_ok or guarddog_ok
+        with self._status_lock:
+            now = time.monotonic()
+            if (
+                not force_refresh
+                and ttl > 0
+                and self._status_cache is not None
+                and now < self._status_cache_expires_at
+            ):
+                return dict(self._status_cache)
 
-        if core_ok:
-            intel_status = "HEALTHY"
-            scanner_mode = "external"
-        elif any_ok:
-            intel_status = "OUTDATED"
-            scanner_mode = "external-degraded"
-        else:
-            intel_status = "UNAVAILABLE"
-            scanner_mode = "heuristic-demo"
+            def _probe(adapter: Any) -> Tuple[bool, str]:
+                avail = adapter.is_available()
+                ver = adapter.get_version()
+                return avail, ver
 
-        return {
-            "status": intel_status,
-            "scanner_mode": scanner_mode,
-            "trivy_db_available": trivy_ok,
-            "trivy_version": self.trivy.get_version(),
-            "gitleaks_version": self.gitleaks.get_version(),
-            "semgrep_version": self.semgrep.get_version(),
-            "osv_version": self.osv.get_version(),
-            "guarddog_version": self.guarddog.get_version(),
-            "osv_available": osv_ok,
-            "guarddog_available": guarddog_ok,
-            "core_available": core_ok,
-            "all_available": all_ok,
-        }
+            adapters = {
+                "trivy": self.trivy,
+                "gitleaks": self.gitleaks,
+                "semgrep": self.semgrep,
+                "osv": self.osv,
+                "guarddog": self.guarddog,
+            }
+            results: Dict[str, Tuple[bool, str]] = {}
+            with ThreadPoolExecutor(max_workers=len(adapters)) as pool:
+                future_map = {pool.submit(_probe, adp): name for name, adp in adapters.items()}
+                for fut in as_completed(future_map):
+                    name = future_map[fut]
+                    results[name] = fut.result()
+
+            trivy_ok, trivy_ver = results["trivy"]
+            gitleaks_ok, gitleaks_ver = results["gitleaks"]
+            semgrep_ok, semgrep_ver = results["semgrep"]
+            osv_ok, osv_ver = results["osv"]
+            guarddog_ok, guarddog_ver = results["guarddog"]
+
+            core_ok = trivy_ok and gitleaks_ok and semgrep_ok
+            all_ok = core_ok and osv_ok and guarddog_ok
+            any_ok = trivy_ok or gitleaks_ok or semgrep_ok or osv_ok or guarddog_ok
+
+            if core_ok:
+                intel_status = "HEALTHY"
+                scanner_mode = "external"
+            elif any_ok:
+                intel_status = "OUTDATED"
+                scanner_mode = "external-degraded"
+            else:
+                intel_status = "UNAVAILABLE"
+                scanner_mode = "heuristic-demo"
+
+            payload = {
+                "status": intel_status,
+                "scanner_mode": scanner_mode,
+                "trivy_db_available": trivy_ok,
+                "trivy_version": trivy_ver,
+                "gitleaks_version": gitleaks_ver,
+                "semgrep_version": semgrep_ver,
+                "osv_version": osv_ver,
+                "guarddog_version": guarddog_ver,
+                "osv_available": osv_ok,
+                "guarddog_available": guarddog_ok,
+                "core_available": core_ok,
+                "all_available": all_ok,
+            }
+            if ttl > 0:
+                self._status_cache = dict(payload)
+                self._status_cache_expires_at = time.monotonic() + ttl
+            return payload
 
     def execute_scans(
         self,

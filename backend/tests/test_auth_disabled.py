@@ -89,3 +89,32 @@ def test_validate_runtime_settings_allows_minimal_env_when_auth_disabled(monkeyp
     for env_name in ("development", "production"):
         monkeypatch.setattr(settings, "APP_ENV", env_name)
         validate_runtime_settings()
+
+
+def test_scanner_status_is_cached_outside_test_env(monkeypatch):
+    from app.engine.adapters.manager import ScannerManager
+
+    manager = ScannerManager()
+    calls = {"count": 0}
+
+    def fake_available():
+        return True
+
+    def fake_version():
+        calls["count"] += 1
+        return "1.0.0"
+
+    for adp in (manager.trivy, manager.gitleaks, manager.semgrep, manager.osv, manager.guarddog):
+        monkeypatch.setattr(adp, "is_available", fake_available)
+        monkeypatch.setattr(adp, "get_version", fake_version)
+
+    monkeypatch.setattr(settings, "APP_ENV", "development")
+    monkeypatch.setattr(settings, "SCANNER_STATUS_CACHE_TTL_SECONDS", 300)
+
+    first = manager.get_scanner_status()
+    second = manager.get_scanner_status()
+    assert first == second
+    assert calls["count"] == 5
+
+    manager.get_scanner_status(force_refresh=True)
+    assert calls["count"] == 10

@@ -25,6 +25,9 @@ async def lifespan(app: FastAPI):
         invalidate_legacy_assessments(db)
     finally:
         db.close()
+    if settings.APP_ENV.lower() != "test":
+        # Warm scanner status cache at startup so initial Overview loads are instant.
+        default_scanner_manager.get_scanner_status()
     yield
 
 
