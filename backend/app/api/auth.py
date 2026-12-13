@@ -21,6 +21,11 @@ ROLE_EMAIL_MAP = {
 }
 
 
+@router.get("/config")
+def get_auth_config():
+    return {"auth_disabled": settings.AUTH_DISABLED}
+
+
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
     user = (

@@ -19,7 +19,7 @@ RUN pip install --no-cache-dir --user semgrep==${SEMGREP_VERSION}
 
 # Install GuardDog in an isolated virtualenv to avoid click/packaging conflicts with Semgrep
 RUN python3 -m venv /opt/guarddog-venv && \
-    /opt/guarddog-venv/bin/pip install --no-cache-dir guarddog==${GUARDDOG_VERSION}
+    /opt/guarddog-venv/bin/pip install --no-cache-dir --default-timeout=120 --retries=5 guarddog==${GUARDDOG_VERSION}
 
 # Final Runtime Image with Real Security Scanners Support (Trivy, Gitleaks, Semgrep, OSV-Scanner, GuardDog)
 FROM python:3.12-slim

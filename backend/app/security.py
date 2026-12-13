@@ -1,9 +1,10 @@
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
+import secrets
 from typing import Optional
 import bcrypt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 import jwt
 from jwt.exceptions import InvalidTokenError
@@ -39,10 +40,46 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
+def _resolve_auth_disabled_user(request: Request, db: Session) -> User:
+    cf_email = request.headers.get("Cf-Access-Authenticated-User-Email", "").strip().lower()
+    fallback_email = (
+        settings.ADMIN_EMAIL.strip().lower()
+        if settings.ADMIN_EMAIL and settings.ADMIN_EMAIL.strip()
+        else "admin@sgates.local"
+    )
+    email = cf_email or fallback_email
+
+    user = db.query(User).filter(User.email == email).first()
+    if user:
+        if user.role != "ADMIN" or not user.is_active:
+            user.role = "ADMIN"
+            user.is_active = True
+            db.commit()
+            db.refresh(user)
+        return user
+
+    full_name = email.split("@")[0] if cf_email else "CodeSecGates Administrator"
+    user = User(
+        email=email,
+        full_name=full_name,
+        department="Platform & Security Engineering",
+        role="ADMIN",
+        hashed_password=get_password_hash(secrets.token_urlsafe(32)),
+        is_active=True,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
+
+
 def get_current_user(
+    request: Request,
     token: Optional[str] = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
 ) -> User:
+    if settings.AUTH_DISABLED:
+        return _resolve_auth_disabled_user(request, db)
     if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

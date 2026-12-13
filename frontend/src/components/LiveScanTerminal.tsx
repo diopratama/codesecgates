@@ -32,12 +32,12 @@ const PIPELINE_STAGES = [
 ] as const;
 
 const LEVEL_STYLES: Record<ScanStreamLogEvent["level"], string> = {
-  INFO: "text-sky-400",
+  INFO: "text-[var(--accent-primary)]",
   CMD: "text-purple-400",
   SCAN: "text-amber-300",
-  OK: "text-emerald-400",
-  WARN: "text-amber-400",
-  ERR: "text-rose-400",
+  OK: "text-[var(--status-ok)]",
+  WARN: "text-[var(--status-warn)]",
+  ERR: "text-[var(--status-error)]",
 };
 
 export default function LiveScanTerminal({
@@ -66,28 +66,28 @@ export default function LiveScanTerminal({
     switch (status) {
       case "running":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-none bg-amber-950/80 border-2 border-amber-500/70 px-2.5 py-0.5 font-mono font-semibold text-xs uppercase text-amber-200 shadow-pixel-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--status-warn-tint)] border border-amber-500/35 px-2.5 py-0.5 font-mono font-semibold text-[11px] uppercase text-amber-300">
             <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
             RUNNING
           </span>
         );
       case "completed":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-none bg-emerald-950/80 border-2 border-emerald-500/70 px-2.5 py-0.5 font-mono font-semibold text-xs uppercase text-emerald-200 shadow-pixel-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--status-ok-tint)] border border-emerald-500/35 px-2.5 py-0.5 font-mono font-semibold text-[11px] uppercase text-emerald-300">
             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
             COMPLETED
           </span>
         );
       case "failed":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-none bg-rose-950/80 border-2 border-rose-500/70 px-2.5 py-0.5 font-mono font-semibold text-xs uppercase text-rose-200 shadow-pixel-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--status-error-tint)] border border-rose-500/35 px-2.5 py-0.5 font-mono font-semibold text-[11px] uppercase text-rose-300">
             <XCircle className="h-3 w-3" aria-hidden="true" />
             FAILED
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-none bg-slate-800 border-2 border-slate-600 px-2.5 py-0.5 font-mono font-semibold text-xs uppercase text-slate-300 shadow-pixel-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] px-2.5 py-0.5 font-mono font-semibold text-[11px] uppercase text-[var(--text-muted)]">
             IDLE
           </span>
         );
@@ -95,24 +95,24 @@ export default function LiveScanTerminal({
   };
 
   return (
-    <div className="pixel-card overflow-hidden flex flex-col">
+    <div className="os-card overflow-hidden flex flex-col">
       {/* Terminal Window Chrome */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-950 border-b-2 border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[var(--bg-elevated)] border-b border-[var(--border-subtle)]">
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-none bg-rose-500 border border-rose-300" />
-            <span className="h-2.5 w-2.5 rounded-none bg-amber-500 border border-amber-300" />
-            <span className="h-2.5 w-2.5 rounded-none bg-emerald-500 border border-emerald-300" />
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-rose-500/70" />
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-500/70" />
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/70" />
           </div>
-          <div className="flex items-center gap-1.5 font-mono font-semibold text-xs uppercase tracking-wider text-slate-200">
-            <Terminal className="h-3.5 w-3.5 text-emerald-400" />
+          <div className="flex items-center gap-1.5 font-mono font-semibold text-xs uppercase tracking-wider text-[var(--text-secondary)]">
+            <Terminal className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
             <span>Live Backend Terminal</span>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           {status !== "idle" && (
-            <span className="text-xs font-mono text-slate-400">
+            <span className="text-xs font-mono text-[var(--text-muted)] tabular-nums">
               {elapsedSeconds.toFixed(1)}s
             </span>
           )}
@@ -121,22 +121,21 @@ export default function LiveScanTerminal({
       </div>
 
       {/* Pipeline Stage Stepper */}
-      <div className="grid grid-cols-5 gap-1.5 px-3 py-2 bg-slate-900/90 border-b-2 border-slate-800 font-mono font-semibold text-xs uppercase">
+      <div className="grid grid-cols-5 gap-1.5 px-3 py-2 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] font-mono font-semibold text-[11px] uppercase">
         {PIPELINE_STAGES.map((stage) => {
           const isReached = seenStages.has(stage.key);
           const isCurrent = status === "running" && lastStage === stage.key;
-          const isDone =
-            (isReached && !isCurrent) || status === "completed";
+          const isDone = (isReached && !isCurrent) || status === "completed";
 
           return (
             <div
               key={stage.key}
-              className={`rounded-none px-1.5 py-1 text-center border-2 transition truncate ${
+              className={`rounded-[var(--radius-code-btn)] px-1.5 py-1 text-center border transition truncate ${
                 isCurrent
-                  ? "bg-amber-950/70 border-amber-400 text-amber-200 font-bold"
+                  ? "bg-[var(--status-warn-tint)] border-amber-500/40 text-amber-200"
                   : isDone
-                    ? "bg-emerald-950/60 border-emerald-500/70 text-emerald-200"
-                    : "bg-slate-950/70 border-slate-800 text-slate-400"
+                    ? "bg-[var(--status-ok-tint)] border-emerald-500/35 text-emerald-200"
+                    : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-muted)]"
               }`}
             >
               {stage.label}
@@ -145,34 +144,41 @@ export default function LiveScanTerminal({
         })}
       </div>
 
-      {/* Scrollable Terminal Body with subtle CRT scanlines */}
+      {/* Scrollable Terminal Body */}
       <div
         ref={scrollContainerRef}
-        className="pixel-crt h-[430px] overflow-y-auto bg-slate-950 p-3.5 font-mono text-xs leading-relaxed space-y-1.5"
+        className="h-[430px] overflow-y-auto bg-[var(--bg-canvas)] p-4 font-mono text-xs leading-relaxed space-y-1.5"
       >
         {logs.length === 0 ? (
-          <div className="h-full flex flex-col justify-between text-slate-400">
-            <div className="space-y-2">
-              <div className="text-emerald-400">
+          <div className="h-full flex flex-col justify-between text-[var(--text-muted)]">
+            <div className="space-y-3">
+              <div className="text-[var(--status-ok)]">
                 codesecgates@scanner-engine:~$ ready --mode=external
               </div>
-              <p className="text-slate-400 leading-relaxed font-mono text-xs">
+              <p className="text-[var(--text-secondary)] leading-relaxed text-xs">
                 Backend logs stream here once you start a GitHub or{" "}
-                <code className="text-emerald-300">.zip</code> scan.
+                <code className="text-[var(--accent-primary)]">.zip</code> scan.
               </p>
-              <div className="rounded-none border-2 border-slate-800 bg-slate-900/70 p-3 space-y-1 text-xs text-slate-400">
-                <div className="font-mono font-semibold text-xs uppercase text-slate-200 mb-1.5">
-                  Pipeline stages:
+              <div className="rounded-[var(--radius-media)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 space-y-1.5 text-xs text-[var(--text-secondary)]">
+                <div className="eyebrow text-[var(--text-primary)] mb-1.5">
+                  Pipeline stages
                 </div>
                 <div>1. Repository fetch / ZIP upload intake</div>
                 <div>2. ZIP Security Gate (traversal, bomb &amp; SHA-256)</div>
-                <div>3. Parallel Trivy, Gitleaks, Semgrep, OSV-Scanner &amp; GuardDog</div>
-                <div>4. PyPI &amp; npm Registry Metadata + Risk Decision Engine</div>
+                <div>
+                  3. Parallel Trivy, Gitleaks, Semgrep, OSV-Scanner &amp; GuardDog
+                </div>
+                <div>
+                  4. PyPI &amp; npm Registry Metadata + Risk Decision Engine
+                </div>
                 <div>5. Evidence Vault &amp; SHA-256 audit chain write</div>
               </div>
             </div>
-            <div className="text-xs text-slate-400 flex items-center gap-1.5">
-              <span aria-hidden="true" className="inline-block w-2.5 h-4 bg-emerald-400/80 animate-pulse" />
+            <div className="text-xs text-[var(--text-muted)] flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="inline-block w-2 h-3.5 bg-[var(--status-ok)]/80 animate-pulse"
+              />
               <span>Awaiting scan job...</span>
             </div>
           </div>
@@ -180,17 +186,17 @@ export default function LiveScanTerminal({
           <>
             {logs.map((entry, idx) => (
               <div key={idx} className="flex items-start gap-1.5 break-words">
-                <span className="text-slate-400 shrink-0">
+                <span className="text-[var(--text-muted)] shrink-0">
                   [{entry.timestamp}]
                 </span>
                 <span
-                  className={`font-bold shrink-0 w-11 ${
-                    LEVEL_STYLES[entry.level] || "text-slate-300"
+                  className={`font-semibold shrink-0 w-11 ${
+                    LEVEL_STYLES[entry.level] || "text-[var(--text-secondary)]"
                   }`}
                 >
                   [{entry.level}]
                 </span>
-                <span className="text-slate-400 shrink-0">
+                <span className="text-[var(--text-muted)] shrink-0">
                   [{entry.stage}]
                 </span>
                 <span
@@ -201,7 +207,7 @@ export default function LiveScanTerminal({
                         ? "text-purple-200"
                         : entry.level === "OK"
                           ? "text-emerald-200"
-                          : "text-slate-200"
+                          : "text-[var(--text-code)]"
                   }
                 >
                   {entry.message}
@@ -219,13 +225,13 @@ export default function LiveScanTerminal({
       </div>
 
       {/* Terminal Controls Bar */}
-      <div className="flex items-center justify-between px-3.5 py-2 bg-slate-900 border-t-2 border-slate-800 text-xs font-mono">
-        <label className="flex items-center gap-1.5 text-slate-400 cursor-pointer select-none">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-[var(--bg-elevated)] border-t border-[var(--border-subtle)] text-xs font-mono">
+        <label className="flex items-center gap-2 text-[var(--text-secondary)] cursor-pointer select-none">
           <input
             type="checkbox"
             checked={autoScroll}
             onChange={(e) => setAutoScroll(e.target.checked)}
-            className="rounded-none border-2 border-slate-700 bg-slate-950 text-emerald-500"
+            className="rounded border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--accent-brand)]"
           />
           <span>Auto-scroll</span>
         </label>
@@ -233,37 +239,37 @@ export default function LiveScanTerminal({
           type="button"
           onClick={onClear}
           disabled={status === "running" || logs.length === 0}
-          className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-200 disabled:opacity-40 transition"
+          className="inline-flex items-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-40 transition"
         >
-          <Trash2 className="h-3 w-3" />
+          <Trash2 className="h-3.5 w-3.5" />
           Clear Console
         </button>
       </div>
 
       {/* Post-Scan Summary & CTA Footer */}
       {status === "completed" && completedAssessment && (
-        <div className="p-4 bg-emerald-950/40 border-t-2 border-emerald-500/60 space-y-3">
+        <div className="p-4 bg-[var(--status-ok-tint)] border-t border-emerald-500/30 space-y-3">
           <div className="flex items-center justify-between gap-2 text-xs">
             <div>
-              <div className="font-mono font-bold text-emerald-300">
+              <div className="font-mono font-semibold text-emerald-300">
                 {completedAssessment.assessment_code}
               </div>
-              <div className="text-xs font-mono text-slate-300">
+              <div className="text-xs text-[var(--text-secondary)]">
                 Status:{" "}
-                <strong className="text-white">
+                <strong className="text-[var(--text-primary)]">
                   {completedAssessment.technical_status}
                 </strong>{" "}
                 • Findings: {completedAssessment.findings.length}
               </div>
             </div>
-            <span className="rounded-none bg-slate-900 border-2 border-slate-700 px-2 py-1 font-mono font-semibold text-xs text-slate-200">
+            <span className="rounded-full bg-[var(--bg-elevated)] border border-[var(--border-strong)] px-2.5 py-1 font-mono font-semibold text-[11px] text-[var(--text-primary)]">
               {completedAssessment.risk_level} RISK
             </span>
           </div>
           <button
             type="button"
             onClick={() => onViewReport(completedAssessment)}
-            className="pixel-btn w-full inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 border-emerald-300 px-4 py-2.5 text-xs text-slate-950 shadow-pixel-sm"
+            className="os-btn os-btn-primary w-full"
           >
             View Full Assessment Report
             <ArrowRight className="h-4 w-4" />
@@ -272,12 +278,13 @@ export default function LiveScanTerminal({
       )}
 
       {status === "failed" && errorMessage && (
-        <div className="p-3.5 bg-rose-950/50 border-t-2 border-rose-500/70 text-xs font-mono text-rose-200">
-          <strong className="font-mono font-semibold text-xs uppercase text-rose-300 block mb-0.5">Scan Failed:</strong>
+        <div className="p-4 bg-[var(--status-error-tint)] border-t border-rose-500/35 text-xs font-mono text-rose-200">
+          <strong className="uppercase text-rose-300 block mb-0.5">
+            Scan Failed:
+          </strong>
           <span>{errorMessage}</span>
         </div>
       )}
     </div>
   );
 }
-

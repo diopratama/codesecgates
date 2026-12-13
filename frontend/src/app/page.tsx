@@ -25,6 +25,7 @@ import {
 } from "@/lib/api";
 import dynamic from "next/dynamic";
 import HeaderNav, { ActiveTab } from "@/components/HeaderNav";
+import LandingPage from "@/components/LandingPage";
 import OverviewDashboard from "@/components/OverviewDashboard";
 import type { StudioSubTab } from "@/components/AssessmentDetailView";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -128,13 +129,7 @@ export default function SGatesPortalPage() {
   const [githubError, setGithubError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Manual Gates & Decision Form State
-  const [avStatusInput, setAvStatusInput] = useState("Pending");
-  const [avNotesInput, setAvNotesInput] = useState("");
-  const [avRefInput, setAvRefInput] = useState("");
-  const [sbStatusInput, setSbStatusInput] = useState("Not Required");
-  const [sbTechInput, setSbTechInput] = useState("Windows Sandbox");
-  const [sbNotesInput, setSbNotesInput] = useState("");
+  // Decision Form State
   const [decisionNotes, setDecisionNotes] = useState("");
 
   // Admin Deletion & History Purge Dialog State
@@ -157,6 +152,8 @@ export default function SGatesPortalPage() {
     text: string;
   } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authDisabled, setAuthDisabled] = useState(false);
+  const [enteredWorkspace, setEnteredWorkspace] = useState(false);
   const [needsLogin, setNeedsLogin] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -195,12 +192,6 @@ export default function SGatesPortalPage() {
         );
         setSelectedCode(code);
         setSelectedAssessment(detail);
-        setAvStatusInput(detail.av_status || "Pending");
-        setAvNotesInput(detail.av_notes || "");
-        setAvRefInput(detail.av_evidence_ref || "");
-        setSbStatusInput(detail.sandbox_status || "Not Required");
-        setSbTechInput(detail.sandbox_technology || "Windows Sandbox");
-        setSbNotesInput(detail.sandbox_notes || "");
         setDecisionNotes(detail.decision_notes || "");
       } catch (err) {
         notify("error", `Could not load ${code}: ${getErrorMessage(err)}`);
@@ -244,6 +235,31 @@ export default function SGatesPortalPage() {
   useEffect(() => {
     let active = true;
     async function init() {
+      let isAuthDisabled = false;
+      try {
+        const cfg = await apiFetch<{ auth_disabled: boolean }>("/api/v1/auth/config");
+        isAuthDisabled = Boolean(cfg.auth_disabled);
+      } catch {
+        // Fall back to standard JWT auth flow if config endpoint is unavailable
+      }
+      if (!active) return;
+      setAuthDisabled(isAuthDisabled);
+
+      if (isAuthDisabled) {
+        try {
+          const user = await apiFetch<UserPersona>("/api/v1/auth/me");
+          if (!active) return;
+          setCurrentUser(user);
+          applyUserMetadataDefaults(user);
+        } catch (err) {
+          if (!active) return;
+          notify("error", `Could not initialize workspace: ${getErrorMessage(err)}`);
+        } finally {
+          if (active) setLoading(false);
+        }
+        return;
+      }
+
       const token = getStoredToken();
       if (!token) {
         setNeedsLogin(true);
@@ -305,7 +321,30 @@ export default function SGatesPortalPage() {
     }
   }
 
+  async function handleEnterWorkspace() {
+    setEnteredWorkspace(true);
+    if (!dashboardData) {
+      setLoading(true);
+      try {
+        if (!currentUser) {
+          const user = await apiFetch<UserPersona>("/api/v1/auth/me");
+          setCurrentUser(user);
+          applyUserMetadataDefaults(user);
+        }
+        await refreshAllData();
+      } catch (error) {
+        notify("error", `Could not load dashboard data: ${getErrorMessage(error)}`);
+      } finally {
+        setLoading(false);
+      }
+    }
+  }
+
   function handleLogout() {
+    if (authDisabled) {
+      setEnteredWorkspace(false);
+      return;
+    }
     clearStoredToken();
     setCurrentUser(null);
     setDashboardData(null);
@@ -602,31 +641,6 @@ export default function SGatesPortalPage() {
     }
   }
 
-  async function handleSaveManualGates() {
-    if (!selectedAssessment) return;
-    try {
-      const updated = await apiFetch<AssessmentDetail>(
-        `/api/v1/assessments/${selectedAssessment.assessment_code}/manual-gates`,
-        {
-          method: "PATCH",
-          body: JSON.stringify({
-            av_status: avStatusInput,
-            av_notes: avNotesInput,
-            av_evidence_ref: avRefInput,
-            sandbox_status: sbStatusInput,
-            sandbox_technology: sbTechInput,
-            sandbox_notes: sbNotesInput,
-          }),
-        }
-      );
-      setSelectedAssessment(updated);
-      await refreshAllData(updated.assessment_code);
-      notify("success", "Manual checks saved.");
-    } catch (err) {
-      notify("error", getErrorMessage(err));
-    }
-  }
-
   async function handleRecordDecision(decision: string) {
     if (!selectedAssessment) return;
     const notesToUse =
@@ -665,83 +679,31 @@ export default function SGatesPortalPage() {
 
   const intelStatus = dashboardData?.security_intelligence?.status || "HEALTHY";
 
-  if (needsLogin) {
+  if (authDisabled ? !enteredWorkspace : needsLogin) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#070b14] px-4 text-slate-900 dark:text-slate-100">
-        <form
-          onSubmit={handleLogin}
-          className="w-full max-w-md space-y-5 rounded-none border-2 border-emerald-500/70 bg-white dark:bg-[#0b1120] p-8 shadow-pixel-emerald"
-        >
-          <div>
-            <h1 className="font-pixel text-lg uppercase tracking-wider text-slate-900 dark:text-white">
-              Sign in to CodeSecGates
-            </h1>
-            <p className="mt-1.5 text-xs font-mono text-slate-600 dark:text-slate-400">
-              Sign in with your CodeSecGates email and password.
-            </p>
-          </div>
-          {loginError && (
-            <div
-              role="alert"
-              className="rounded-none border-2 border-rose-500/70 bg-rose-50 dark:bg-rose-950/60 p-3 text-xs font-mono text-rose-900 dark:text-rose-200"
-            >
-              {loginError}
-            </div>
-          )}
-          <div className="space-y-1.5">
-            <label
-              htmlFor="login-email"
-              className="block font-mono font-semibold text-xs uppercase text-slate-800 dark:text-slate-200"
-            >
-              Email
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              autoComplete="username"
-              required
-              value={loginEmail}
-              onChange={(event) => setLoginEmail(event.target.value)}
-              className="pixel-input w-full px-3 py-2.5 text-sm focus-visible:ring-2 focus-visible:ring-emerald-400"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label
-              htmlFor="login-password"
-              className="block font-mono font-semibold text-xs uppercase text-slate-800 dark:text-slate-200"
-            >
-              Password
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={loginPassword}
-              onChange={(event) => setLoginPassword(event.target.value)}
-              className="pixel-input w-full px-3 py-2.5 text-sm focus-visible:ring-2 focus-visible:ring-emerald-400"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loginSubmitting}
-            className="pixel-btn w-full bg-emerald-500 hover:bg-emerald-400 border-emerald-300 px-4 py-2.5 text-xs text-slate-950 shadow-[2px_2px_0_0_#cbd5e1] dark:shadow-pixel-sm disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-emerald-300"
-          >
-            {loginSubmitting ? "Signing in..." : "Sign in"}
-          </button>
-        </form>
-      </main>
+      <LandingPage
+        authDisabled={authDisabled}
+        onEnterWorkspace={handleEnterWorkspace}
+        loginEmail={loginEmail}
+        setLoginEmail={setLoginEmail}
+        loginPassword={loginPassword}
+        setLoginPassword={setLoginPassword}
+        loginError={loginError}
+        loginSubmitting={loginSubmitting}
+        onLogin={handleLogin}
+      />
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {dashboardData?.scanner_mode === "heuristic-demo" && (
         <div
           role="alert"
-          className="border-b-2 border-amber-500/70 bg-amber-950/90 px-6 py-2.5 text-xs font-mono text-amber-100"
+          className="border-b border-amber-500/30 bg-[var(--status-warn-tint)] px-6 py-2.5 text-xs font-mono text-amber-200"
         >
-          <strong className="font-mono font-semibold text-xs uppercase">DEMO MODE:</strong> External scanner binaries are not installed in this environment. Assessments are marked SCAN-ERROR and cannot be approved.
+          <strong className="font-semibold uppercase tracking-wider">DEMO MODE:</strong>{" "}
+          External scanner binaries are not installed in this environment. Assessments are marked SCAN-ERROR and cannot be approved.
         </div>
       )}
 
@@ -749,9 +711,9 @@ export default function SGatesPortalPage() {
         dashboardData?.scanner_mode !== "heuristic-demo" && (
           <div
             role="alert"
-            className="bg-rose-950/90 border-b-2 border-rose-500/70 px-6 py-2.5 flex items-center text-xs font-mono text-rose-900 dark:text-rose-200 gap-2 font-semibold"
+            className="bg-[var(--status-error-tint)] border-b border-rose-500/35 px-6 py-2.5 flex items-center text-xs font-mono text-rose-200 gap-2 font-medium"
           >
-            <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0" aria-hidden="true" />
+            <AlertTriangle className="h-4 w-4 text-[var(--status-error)] shrink-0" aria-hidden="true" />
             <span>
               SECURITY INTELLIGENCE STATUS: {intelStatus}. Trivy vulnerability database is unavailable; scans fail closed as Scan Error.
             </span>
@@ -763,6 +725,7 @@ export default function SGatesPortalPage() {
         onSelectTab={setActiveTab}
         selectedCode={selectedCode}
         currentUser={currentUser}
+        authDisabled={authDisabled}
         intelStatus={intelStatus}
         scannerMode={dashboardData?.scanner_mode}
         notifications={notifications}
@@ -770,68 +733,67 @@ export default function SGatesPortalPage() {
         onToggleNotifDrawer={() => setShowNotifDrawer(!showNotifDrawer)}
         onCloseNotifDrawer={() => setShowNotifDrawer(false)}
         onLogout={handleLogout}
-      />
-
-      {bannerMsg && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 max-w-lg w-full px-4"
-        >
+      >
+        {bannerMsg && (
           <div
-            className={`rounded-none border-2 px-4 py-3.5 text-xs font-mono font-semibold flex items-center justify-between shadow-[6px_6px_0_0_#cbd5e1] dark:shadow-pixel-lg${
-              bannerMsg.type === "error"
-                ? "bg-rose-950/95 border-rose-500 text-rose-100"
-                : bannerMsg.type === "success"
-                ? "bg-emerald-950/95 border-emerald-500 text-emerald-100"
-                : "bg-sky-950/95 border-sky-500 text-sky-100"
-            }`}
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-6 right-6 z-50 max-w-lg w-full px-4"
           >
-            <div className="flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className={`inline-block w-2.5 h-2.5 rounded-none shrink-0${
-                  bannerMsg.type === "error"
-                    ? "bg-rose-400 animate-pulse"
-                    : bannerMsg.type === "success"
-                    ? "bg-emerald-400"
-                    : "bg-sky-400"
-                }`}
-              />
-              <span className="leading-snug">{bannerMsg.text}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setBannerMsg(null)}
-              className="font-mono font-semibold text-xs uppercase underline ml-4 opacity-90 hover:opacity-100 transition shrink-0 focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-none px-1"
+            <div
+              className={`rounded-[var(--radius-media)] border px-4 py-3 text-xs font-medium flex items-center justify-between shadow-2xl backdrop-blur-md ${
+                bannerMsg.type === "error"
+                  ? "bg-rose-950/90 border-rose-500/40 text-rose-100"
+                  : bannerMsg.type === "success"
+                  ? "bg-emerald-950/90 border-emerald-500/40 text-emerald-100"
+                  : "bg-slate-900/95 border-[var(--border-accent)] text-emerald-100"
+              }`}
             >
-              Dismiss
-            </button>
-          </div>
-        </div>
-      )}
-
-      <main className="mx-auto max-w-[1440px] w-full flex-1 px-6 py-6 space-y-6">
-        {loading && !dashboardData && (
-          <div aria-label="Loading workspace" className="space-y-6 animate-pulse">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {[0, 1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="h-24 rounded-none border-2 border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/60"
+              <div className="flex items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className={`inline-block w-2 h-2 rounded-full shrink-0 ${
+                    bannerMsg.type === "error"
+                      ? "bg-[var(--status-error)] animate-pulse"
+                      : bannerMsg.type === "success"
+                      ? "bg-[var(--status-ok)]"
+                      : "bg-[var(--accent-primary)]"
+                  }`}
                 />
-              ))}
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {[0, 1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="h-36 rounded-none border-2 border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/60"
-                />
-              ))}
+                <span className="leading-snug">{bannerMsg.text}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBannerMsg(null)}
+                className="text-xs font-semibold ml-4 opacity-85 hover:opacity-100 transition shrink-0 px-2 py-1 rounded-[var(--radius-btn-sm)] hover:bg-white/10"
+              >
+                Dismiss
+              </button>
             </div>
           </div>
         )}
+
+        <main className="mx-auto max-w-[var(--container-wide)] w-full flex-1 px-4 sm:px-6 py-6 space-y-6">
+          {loading && !dashboardData && (
+            <div aria-label="Loading workspace" className="space-y-6 animate-pulse">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {[0, 1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="h-24 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                  />
+                ))}
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {[0, 1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="h-36 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                  />
+                ))}
+              </div>
+            </div>
+          )}
 
         {activeTab === "dashboard" && dashboardData && (
           <OverviewDashboard
@@ -851,26 +813,6 @@ export default function SGatesPortalPage() {
             setSubName={setSubName}
             subVersion={subVersion}
             setSubVersion={setSubVersion}
-            subDept={subDept}
-            setSubDept={setSubDept}
-            subBizOwner={subBizOwner}
-            setSubBizOwner={setSubBizOwner}
-            subTechOwner={subTechOwner}
-            setSubTechOwner={setSubTechOwner}
-            subDesc={subDesc}
-            setSubDesc={setSubDesc}
-            subAiTool={subAiTool}
-            setSubAiTool={setSubAiTool}
-            subAppType={subAppType}
-            setSubAppType={setSubAppType}
-            subDataClass={subDataClass}
-            setSubDataClass={setSubDataClass}
-            subConns={subConns}
-            setSubConns={setSubConns}
-            subUsers={subUsers}
-            setSubUsers={setSubUsers}
-            subAdminPriv={subAdminPriv}
-            setSubAdminPriv={setSubAdminPriv}
             subZipFile={subZipFile}
             setSubZipFile={setSubZipFile}
             githubRepositoryUrl={githubRepositoryUrl}
@@ -924,19 +866,6 @@ export default function SGatesPortalPage() {
             deletingCode={deletingCode}
             onUpdateFindingStatus={handleUpdateFindingStatus}
             onUpdateDependencyStatus={handleUpdateDependencyStatus}
-            avStatusInput={avStatusInput}
-            setAvStatusInput={setAvStatusInput}
-            avRefInput={avRefInput}
-            setAvRefInput={setAvRefInput}
-            avNotesInput={avNotesInput}
-            setAvNotesInput={setAvNotesInput}
-            sbStatusInput={sbStatusInput}
-            setSbStatusInput={setSbStatusInput}
-            sbTechInput={sbTechInput}
-            setSbTechInput={setSbTechInput}
-            sbNotesInput={sbNotesInput}
-            setSbNotesInput={setSbNotesInput}
-            onSaveManualGates={handleSaveManualGates}
             decisionNotes={decisionNotes}
             setDecisionNotes={setDecisionNotes}
             onRecordDecision={handleRecordDecision}
@@ -1003,6 +932,7 @@ export default function SGatesPortalPage() {
           onCancel={() => setConfirmAction(null)}
         />
       </main>
+      </HeaderNav>
     </div>
   );
 }

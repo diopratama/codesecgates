@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
     APP_ENV: str = os.getenv("APP_ENV", "development")
+    AUTH_DISABLED: bool = False
     ENABLE_DEMO_ROLE_SWITCHER: bool = False
     SEED_DEMO_ASSESSMENTS: bool = False
 
@@ -70,6 +71,8 @@ def validate_runtime_settings() -> None:
     """Fail closed when production auth is configured with demo credentials."""
     app_env = settings.APP_ENV.lower()
     if app_env == "test":
+        return
+    if settings.AUTH_DISABLED:
         return
     if app_env == "development":
         if len(settings.SECRET_KEY) < 32:

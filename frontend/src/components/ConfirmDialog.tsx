@@ -90,7 +90,7 @@ export default function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -102,30 +102,37 @@ export default function ConfirmDialog({
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-md rounded-none border-2 border-rose-500 bg-white dark:bg-[#0b1120] p-6 shadow-pixel-rose space-y-4"
+        className="w-full max-w-md rounded-[var(--radius-card)] border border-rose-500/35 bg-[var(--bg-surface)] p-6 shadow-2xl space-y-4"
       >
-        <div className="flex items-center gap-3 text-rose-700 dark:text-rose-300">
-          <div className="w-10 h-10 rounded-none bg-rose-50 dark:bg-rose-950 border-2 border-rose-600 flex items-center justify-center shrink-0 shadow-[2px_2px_0_0_#cbd5e1] dark:shadow-pixel-sm">
-            <Trash2 className="h-5 w-5" aria-hidden="true" />
+        <div className="flex items-center gap-3 text-rose-300">
+          <div className="w-10 h-10 rounded-[var(--radius-media)] bg-[var(--status-error-tint)] border border-rose-500/30 flex items-center justify-center shrink-0">
+            <Trash2 className="h-5 w-5 text-[var(--status-error)]" aria-hidden="true" />
           </div>
           <div>
-            <h3 id={titleId} className="font-mono text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+            <h3
+              id={titleId}
+              className="text-base font-semibold tracking-[-0.015em] text-[var(--text-primary)]"
+            >
               {title}
             </h3>
-            <p className="text-xs font-mono text-rose-700 dark:text-rose-300 mt-0.5">You cannot undo this.</p>
+            <p className="text-xs text-rose-300 mt-0.5">
+              This action cannot be undone.
+            </p>
           </div>
         </div>
 
-        <p className="text-xs font-mono text-slate-700 dark:text-slate-300 leading-relaxed">{description}</p>
+        <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+          {description}
+        </p>
 
         {requireTypedWord && (
-          <div className="rounded-none bg-slate-100 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 p-3 space-y-2">
+          <div className="rounded-[var(--radius-media)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-3.5 space-y-2">
             <label
               htmlFor={inputId}
-              className="block text-xs font-mono font-semibold text-slate-700 dark:text-slate-300"
+              className="block text-xs font-medium text-[var(--text-secondary)]"
             >
               Type{" "}
-              <strong className="text-rose-700 dark:text-rose-300 font-mono font-bold">
+              <strong className="text-rose-300 font-mono font-semibold">
                 {requireTypedWord}
               </strong>{" "}
               to confirm:
@@ -136,7 +143,7 @@ export default function ConfirmDialog({
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               placeholder={`Type ${requireTypedWord}`}
-              className="pixel-input w-full px-3 py-2 text-xs focus:border-rose-500 focus-visible:ring-2 focus-visible:ring-rose-400"
+              className="os-input px-3 py-2 text-sm font-mono focus:border-rose-400"
               autoFocus
             />
           </div>
@@ -148,7 +155,7 @@ export default function ConfirmDialog({
             type="button"
             onClick={handleCancelClick}
             disabled={busy}
-            className="pixel-btn bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border-slate-300 dark:border-slate-600 px-4 py-2 text-xs text-slate-800 dark:text-slate-200 shadow-[2px_2px_0_0_#cbd5e1] dark:shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="os-btn os-btn-secondary os-btn-sm"
           >
             {cancelLabel}
           </button>
@@ -156,7 +163,7 @@ export default function ConfirmDialog({
             type="button"
             onClick={handleConfirmClick}
             disabled={!canConfirm}
-            className="pixel-btn inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 border-rose-400 disabled:opacity-40 disabled:cursor-not-allowed px-4 py-2 text-xs text-white shadow-[2px_2px_0_0_#cbd5e1] dark:shadow-pixel-sm focus-visible:ring-2 focus-visible:ring-rose-400"
+            className="os-btn os-btn-sm bg-rose-600 hover:bg-rose-500 border-rose-400/40 text-white"
           >
             {busy ? (
               <>

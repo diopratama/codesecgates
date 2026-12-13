@@ -440,12 +440,18 @@ def _stream_assessment_events(
     threading.Thread(target=runner, daemon=True).start()
 
     async def stream_generator():
+        idle_ticks = 0
         while True:
             try:
                 item = event_queue.get_nowait()
             except queue.Empty:
                 await asyncio.sleep(0.05)
+                idle_ticks += 1
+                if idle_ticks >= 100:
+                    idle_ticks = 0
+                    yield "\n"
                 continue
+            idle_ticks = 0
             if item is None:
                 break
             yield json.dumps(item) + "\n"

@@ -60,6 +60,7 @@ def health_check():
         "status": "healthy",
         "service": "codesecgates-security-gateway",
         "version": settings.VERSION,
+        "auth_disabled": settings.AUTH_DISABLED,
         "scanner_mode": scanner_status["scanner_mode"],
         "production_ready": all_ready,
         "security_intel_status": scanner_status["status"],
