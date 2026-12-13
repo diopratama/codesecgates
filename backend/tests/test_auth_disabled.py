@@ -63,7 +63,7 @@ def test_auth_disabled_grants_admin_without_token_and_uses_cloudflare_header(
     assert cf_me.json()["role"] == "ADMIN"
 
     # Trigger an audited admin action (update settings)
-    settings_resp = client.put(
+    settings_resp = client.patch(
         "/api/v1/admin/settings",
         headers=cf_headers,
         json={"max_zip_size_mb": 50},
@@ -109,6 +109,7 @@ def test_scanner_status_is_cached_outside_test_env(monkeypatch):
         monkeypatch.setattr(adp, "get_version", fake_version)
 
     monkeypatch.setattr(settings, "APP_ENV", "development")
+    monkeypatch.setattr(settings, "SCANNER_EXECUTION_MODE", "auto")
     monkeypatch.setattr(settings, "SCANNER_STATUS_CACHE_TTL_SECONDS", 300)
 
     first = manager.get_scanner_status()

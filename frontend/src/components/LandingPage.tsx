@@ -195,25 +195,36 @@ export default function LandingPage({
 }: LandingPageProps) {
   const [selectedScanner, setSelectedScanner] = useState<ScannerKey>("trivy");
   const [simulating, setSimulating] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(Boolean(loginError));
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [dismissedError, setDismissedError] = useState("");
   const modalTitleId = useId();
   const emailInputRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    if (loginError) setLoginOpen(true);
-  }, [loginError]);
+  const isModalOpen =
+    !authDisabled && (loginOpen || (Boolean(loginError) && dismissedError !== loginError));
+
+  const openLoginModal = () => {
+    setDismissedError("");
+    setLoginOpen(true);
+  };
+
+  const closeLoginModal = () => {
+    setLoginOpen(false);
+    if (loginError) setDismissedError(loginError);
+  };
 
   useEffect(() => {
-    if (!loginOpen) return;
+    if (!isModalOpen) return;
     emailInputRef.current?.focus();
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" && !loginSubmitting) {
         setLoginOpen(false);
+        if (loginError) setDismissedError(loginError);
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [loginOpen, loginSubmitting]);
+  }, [isModalOpen, loginSubmitting, loginError]);
 
   function handleRunSimulation() {
     if (simulating) return;
@@ -282,7 +293,7 @@ export default function LandingPage({
 
           <button
             type="button"
-            onClick={() => (authDisabled ? onEnterWorkspace?.() : setLoginOpen(true))}
+            onClick={() => (authDisabled ? onEnterWorkspace?.() : openLoginModal())}
             className="os-btn os-btn-primary os-btn-sm"
           >
             <span>{authDisabled ? "Enter Workspace" : "Sign In"}</span>
@@ -319,7 +330,7 @@ export default function LandingPage({
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
-                onClick={() => (authDisabled ? onEnterWorkspace?.() : setLoginOpen(true))}
+                onClick={() => (authDisabled ? onEnterWorkspace?.() : openLoginModal())}
                 className="os-btn os-btn-primary"
               >
                 {authDisabled ? (
@@ -616,7 +627,7 @@ export default function LandingPage({
       </section>
 
       {/* Sign-In Modal */}
-      {!authDisabled && loginOpen && (
+      {isModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
           role="dialog"
@@ -624,7 +635,7 @@ export default function LandingPage({
           aria-labelledby={modalTitleId}
           onClick={(e) => {
             if (e.target === e.currentTarget && !loginSubmitting) {
-              setLoginOpen(false);
+              closeLoginModal();
             }
           }}
         >
@@ -634,7 +645,7 @@ export default function LandingPage({
           >
             <button
               type="button"
-              onClick={() => setLoginOpen(false)}
+              onClick={closeLoginModal}
               disabled={loginSubmitting}
               aria-label="Close sign in dialog"
               className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-btn-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)] transition"

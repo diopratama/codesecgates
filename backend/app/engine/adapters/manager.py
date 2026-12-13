@@ -101,6 +101,21 @@ class ScannerManager:
 
     def get_scanner_status(self, force_refresh: bool = False) -> Dict[str, Any]:
         """Queries the host/container environment for installed scanner CLIs (with TTL cache)."""
+        if settings.SCANNER_EXECUTION_MODE.lower() == "heuristic_demo":
+            return {
+                "status": "UNAVAILABLE",
+                "scanner_mode": "heuristic-demo",
+                "trivy_db_available": False,
+                "trivy_version": "not-installed",
+                "gitleaks_version": "not-installed",
+                "semgrep_version": "not-installed",
+                "osv_version": "not-installed",
+                "guarddog_version": "not-installed",
+                "osv_available": False,
+                "guarddog_available": False,
+                "core_available": False,
+                "all_available": False,
+            }
         ttl = (
             0
             if settings.APP_ENV.lower() == "test"

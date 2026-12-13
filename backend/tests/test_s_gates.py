@@ -1,13 +1,5 @@
-import os
-import tempfile
 import pytest
 from fastapi.testclient import TestClient
-
-# Point tests to an isolated temporary SQLite DB and Evidence Vault
-_tmp_dir = tempfile.mkdtemp(prefix="sgates_test_")
-os.environ["DATABASE_URL"] = f"sqlite:///{os.path.join(_tmp_dir, 'test_sgates.db')}"
-os.environ["EVIDENCE_VAULT_DIR"] = os.path.join(_tmp_dir, "evidence_vault")
-os.environ["SEED_DEMO_ASSESSMENTS"] = "true"
 
 from app.main import app  # noqa: E402
 from app.api import assessments as assessments_api  # noqa: E402
