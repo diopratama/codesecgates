@@ -19,8 +19,12 @@ from app.engine.zip_validator import validate_and_extract_zip
 
 class TestSGatesSecurityEngine(unittest.TestCase):
     def setUp(self):
+        self._orig_vault_dir = settings.EVIDENCE_VAULT_DIR
         self.tmp_dir = tempfile.mkdtemp(prefix="sgates_unit_")
         settings.EVIDENCE_VAULT_DIR = self.tmp_dir
+
+    def tearDown(self):
+        settings.EVIDENCE_VAULT_DIR = self._orig_vault_dir
 
     def test_01_zip_security_controls_reject_path_traversal(self):
         """PRD Section 11: ../../Windows/System32/example.exe must cause the archive to be rejected."""
